@@ -3,7 +3,10 @@ import { Timestamp } from "firebase/firestore";
 import { Icon } from "../../../components/ui/Icon";
 import { OrderInvoice } from "../../../components/OrderInvoice";
 import { capitalizeWords } from "../../../lib/textFormatting";
-import { getEmailDomainSuggestion, isValidEmailAddress } from "../../../lib/emailValidation";
+import {
+  getEmailDomainSuggestion,
+  isValidEmailAddress,
+} from "../../../lib/emailValidation";
 import { useStorefrontContext } from "../context/StorefrontContext";
 import { MAX_SAVED_CUSTOMER_ADDRESSES } from "../lib/customerAddresses";
 import { BrowseCollectionPage } from "../pages/BrowseCollectionPage";
@@ -21,29 +24,42 @@ function formatOrderDate(value: unknown) {
 }
 
 function formatOrderStatus(value: string) {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function getTrackingStatus(status: string, deliveryStatus: string) {
   if (status === "cancelled") return "cancelled";
-  if (status === "complete" || status === "delivered" || deliveryStatus === "delivered") {
+  if (
+    status === "complete" ||
+    status === "delivered" ||
+    deliveryStatus === "delivered"
+  ) {
     return "delivered";
   }
-  if (status === "shipped" || deliveryStatus === "out_for_delivery") return "shipped";
-  if (status === "processing" || deliveryStatus === "packed") return "processing";
+  if (status === "shipped" || deliveryStatus === "out_for_delivery")
+    return "shipped";
+  if (status === "processing" || deliveryStatus === "packed")
+    return "processing";
   return "new";
 }
 
 export function StorefrontLayout() {
-  const [isSignOutConfirmationOpen, setIsSignOutConfirmationOpen] = useState(false);
+  const [isSignOutConfirmationOpen, setIsSignOutConfirmationOpen] =
+    useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [isWhatsAppOrderReviewOpen, setIsWhatsAppOrderReviewOpen] = useState(false);
-  const [isCustomerNotificationsOpen, setIsCustomerNotificationsOpen] = useState(false);
+  const [isWhatsAppOrderReviewOpen, setIsWhatsAppOrderReviewOpen] =
+    useState(false);
+  const [isCustomerNotificationsOpen, setIsCustomerNotificationsOpen] =
+    useState(false);
   const customerNotificationsAnchorRef = useRef<HTMLDivElement>(null);
   const [accountMode, setAccountMode] = useState<"signup" | "signin">("signin");
   const [isEditingAccount, setIsEditingAccount] = useState(false);
   const [isSavingAccountDetails, setIsSavingAccountDetails] = useState(false);
-  const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
+  const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(
+    null,
+  );
   const {
     query,
     setQuery,
@@ -180,34 +196,44 @@ export function StorefrontLayout() {
     typeof storefrontContent.whatsappOrderNumber === "string"
       ? storefrontContent.whatsappOrderNumber.replace(/\D/g, "")
       : "";
-  const whatsappOrderRecipient = /^\d{8,15}$/.test(whatsappOrderDigits) ? whatsappOrderDigits : "";
-  const whatsappBundleLines = Object.entries(bundleQuantities).flatMap(([bundleKey, quantity]) => {
-    const bundleIndex = bundleOffers.findIndex(
-      (bundle, index) => (bundle.id ?? `bundle-${index}`) === bundleKey,
-    );
-    const bundle = bundleOffers[bundleIndex];
-    if (!bundle || quantity <= 0) return [];
-    const includedProducts = bundle.productIds
-      .map((id) => products.find((product) => product.id === id))
-      .filter((product) => product !== undefined);
-    const bundlePrice = bundle.price ?? storefrontContent.bundlePrice;
-    return [
-      `• ${bundle.title} bundle × ${quantity} — ₹${bundlePrice * quantity}`,
-      ...includedProducts.map((product) => `  - ${product.name} × ${quantity}`),
-    ];
-  });
+  const whatsappOrderRecipient = /^\d{8,15}$/.test(whatsappOrderDigits)
+    ? whatsappOrderDigits
+    : "";
+  const whatsappBundleLines = Object.entries(bundleQuantities).flatMap(
+    ([bundleKey, quantity]) => {
+      const bundleIndex = bundleOffers.findIndex(
+        (bundle, index) => (bundle.id ?? `bundle-${index}`) === bundleKey,
+      );
+      const bundle = bundleOffers[bundleIndex];
+      if (!bundle || quantity <= 0) return [];
+      const includedProducts = bundle.productIds
+        .map((id) => products.find((product) => product.id === id))
+        .filter((product) => product !== undefined);
+      const bundlePrice = bundle.price ?? storefrontContent.bundlePrice;
+      return [
+        `• ${bundle.title} bundle × ${quantity} — ₹${bundlePrice * quantity}`,
+        ...includedProducts.map(
+          (product) => `  - ${product.name} × ${quantity}`,
+        ),
+      ];
+    },
+  );
   const whatsappSingleItemLines = products
     .filter((product) => cart[product.id])
     .map((product) => {
       const quantity = cart[product.id];
       return `• ${product.name} × ${quantity} — ₹${product.price * quantity}`;
     });
-  const loggedInCustomerName = accountCreated ? capitalizeWords(accountForm.name) : "";
+  const loggedInCustomerName = accountCreated
+    ? capitalizeWords(accountForm.name)
+    : "";
   const emailDomainSuggestion = getEmailDomainSuggestion(accountForm.email);
   const whatsappDeliveryAddress = [
     capitalizeWords(accountForm.houseNo),
     capitalizeWords(accountForm.street),
-    accountForm.landmark ? `Landmark: ${capitalizeWords(accountForm.landmark)}` : "",
+    accountForm.landmark
+      ? `Landmark: ${capitalizeWords(accountForm.landmark)}`
+      : "",
     capitalizeWords(accountForm.locality),
   ]
     .filter(Boolean)
@@ -304,7 +330,9 @@ export function StorefrontLayout() {
                 Delivering to · {selectedLocation.pin}
               </span>
               <span className="flex items-center gap-1 text-sm font-bold">
-                <span className="truncate">Home · {capitalizeWords(selectedLocation.name)}</span>
+                <span className="truncate">
+                  Home · {capitalizeWords(selectedLocation.name)}
+                </span>
                 <span className="shrink-0 rotate-90 text-[#00a8a8]">
                   <Icon name="chevron" size={14} strokeWidth={2.2} />
                 </span>
@@ -316,7 +344,9 @@ export function StorefrontLayout() {
               <div ref={customerNotificationsAnchorRef} className="relative">
                 <button
                   type="button"
-                  onClick={() => setIsCustomerNotificationsOpen((open) => !open)}
+                  onClick={() =>
+                    setIsCustomerNotificationsOpen((open) => !open)
+                  }
                   aria-label={`Notifications${unreadCustomerNotificationCount ? `, ${unreadCustomerNotificationCount} unread` : ""}`}
                   aria-expanded={isCustomerNotificationsOpen}
                   className="relative grid size-9 place-items-center rounded-full border border-[#cbe5e6] bg-white text-[#03444a] transition hover:bg-[#eff9f9]"
@@ -337,7 +367,9 @@ export function StorefrontLayout() {
                   </svg>
                   {unreadCustomerNotificationCount > 0 && (
                     <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#e66a14] px-1 text-[9px] font-extrabold text-white">
-                      {unreadCustomerNotificationCount > 9 ? "9+" : unreadCustomerNotificationCount}
+                      {unreadCustomerNotificationCount > 9
+                        ? "9+"
+                        : unreadCustomerNotificationCount}
                     </span>
                   )}
                 </button>
@@ -348,7 +380,9 @@ export function StorefrontLayout() {
                   >
                     <div className="flex items-center justify-between border-b border-[#e5f1f1] px-4 py-3">
                       <div>
-                        <h2 className="text-sm font-extrabold text-[#03444a]">Notifications</h2>
+                        <h2 className="text-sm font-extrabold text-[#03444a]">
+                          Notifications
+                        </h2>
                         <p className="mt-0.5 text-[10px] text-[#668789]">
                           {unreadCustomerNotificationCount} unread
                         </p>
@@ -364,8 +398,12 @@ export function StorefrontLayout() {
                     </div>
                     <div className="max-h-80 overflow-y-auto p-3">
                       {customerNotificationsError ? (
-                        <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                          Notifications could not be loaded: {customerNotificationsError}
+                        <p
+                          role="alert"
+                          className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700"
+                        >
+                          Notifications could not be loaded:{" "}
+                          {customerNotificationsError}
                         </p>
                       ) : customerNotifications.length ? (
                         <div className="space-y-2">
@@ -375,7 +413,9 @@ export function StorefrontLayout() {
                               type="button"
                               onClick={() => {
                                 if (!notification.read) {
-                                  void markCustomerNotificationRead(notification.id);
+                                  void markCustomerNotificationRead(
+                                    notification.id,
+                                  );
                                 }
                               }}
                               className={`w-full rounded-xl border p-3 text-left transition ${
@@ -385,7 +425,9 @@ export function StorefrontLayout() {
                               }`}
                             >
                               <span className="flex items-center justify-between gap-2">
-                                <strong className="text-xs text-[#03444a]">Order update</strong>
+                                <strong className="text-xs text-[#03444a]">
+                                  Order update
+                                </strong>
                                 {!notification.read && (
                                   <span
                                     className="size-2 rounded-full bg-[#e66a14]"
@@ -404,7 +446,8 @@ export function StorefrontLayout() {
                         </div>
                       ) : (
                         <p className="px-2 py-6 text-center text-xs text-[#668789]">
-                          You’re all caught up. New order updates will appear here.
+                          You’re all caught up. New order updates will appear
+                          here.
                         </p>
                       )}
                     </div>
@@ -412,7 +455,11 @@ export function StorefrontLayout() {
                 )}
               </div>
             )}
-            <button className="header-logo" onClick={() => goHome()} aria-label="99 jagir home">
+            <button
+              className="header-logo"
+              onClick={() => goHome()}
+              aria-label="99 jagir home"
+            >
               <img
                 src="/99-jagir-logo.png"
                 alt="99 Jagir"
@@ -431,10 +478,16 @@ export function StorefrontLayout() {
             aria-labelledby="sign-out-confirmation-title"
             aria-describedby="sign-out-confirmation-description"
           >
-            <h2 id="sign-out-confirmation-title" className="text-sm font-extrabold text-[#03444a]">
+            <h2
+              id="sign-out-confirmation-title"
+              className="text-sm font-extrabold text-[#03444a]"
+            >
               Sign out?
             </h2>
-            <p id="sign-out-confirmation-description" className="mt-1 text-xs text-[#5f7f81]">
+            <p
+              id="sign-out-confirmation-description"
+              className="mt-1 text-xs text-[#5f7f81]"
+            >
               Are you sure you want to sign out?
             </p>
             <div className="mt-4 flex justify-end gap-2">
@@ -482,13 +535,16 @@ export function StorefrontLayout() {
             <span className="mx-auto grid size-11 place-items-center rounded-2xl bg-white/10 text-[#9ad3da]">
               <Icon name="whatsapp" size={24} />
             </span>
-            <h2 className="font-display mt-3 text-3xl">{storefrontContent.whatsappTitle}</h2>
+            <h2 className="font-display mt-3 text-3xl">
+              {storefrontContent.whatsappTitle}
+            </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#c7ebed]">
               {storefrontContent.whatsappDescription}
             </p>
             {whatsappJoined ? (
               <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border border-[#9ad3da]/40 bg-white/10 px-5 py-2.5 text-xs font-bold text-[#e8f8f8]">
-                <Icon name="sparkle" size={14} /> Subscribed on WhatsApp (+91 {whatsappNumber})
+                <Icon name="sparkle" size={14} /> Subscribed on WhatsApp (+91{" "}
+                {whatsappNumber})
               </div>
             ) : (
               <form
@@ -508,7 +564,9 @@ export function StorefrontLayout() {
                   pattern="[0-9]{10}"
                   maxLength={10}
                   value={whatsappNumber}
-                  onChange={(event) => setWhatsappNumber(event.target.value.replace(/\D/g, ""))}
+                  onChange={(event) =>
+                    setWhatsappNumber(event.target.value.replace(/\D/g, ""))
+                  }
                   placeholder="WhatsApp phone number"
                   className="min-w-0 flex-1 bg-transparent px-2.5 text-xs text-[#163f43] outline-none placeholder:text-[#6c898b]"
                 />
@@ -526,7 +584,9 @@ export function StorefrontLayout() {
 
       <nav className="bottom-nav" aria-label="Primary navigation">
         <button
-          className={activePanel === null && activePage.type === "home" ? "active" : ""}
+          className={
+            activePanel === null && activePage.type === "home" ? "active" : ""
+          }
           onClick={() => goHome()}
         >
           <Icon name="home" size={22} />
@@ -563,7 +623,10 @@ export function StorefrontLayout() {
           className="fixed inset-0 z-50 flex items-end justify-center bg-[#03444a]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
           onMouseDown={closeActivePanel}
         >
-          <div className="panel-sheet" onMouseDown={(event) => event.stopPropagation()}>
+          <div
+            className="panel-sheet"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#9ad3da] sm:hidden" />
             <div className="mb-6 grid grid-cols-1 gap-y-2 lg:flex lg:items-center lg:justify-between">
               <div className="col-start-1 row-start-2 flex min-w-0 flex-col gap-0 lg:row-start-auto">
@@ -667,9 +730,12 @@ export function StorefrontLayout() {
                   <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#d9f1f3] text-[#03444a]">
                     <Icon name="bag" size={28} />
                   </span>
-                  <h3 className="font-display mt-4 text-2xl">Your basket is waiting</h3>
+                  <h3 className="font-display mt-4 text-2xl">
+                    Your basket is waiting
+                  </h3>
                   <p className="mt-2 text-sm text-[#648486]">
-                    Add a few lovely finds from our ₹199, ₹99, ₹79 and ₹49 stores.
+                    Add a few lovely finds from our ₹199, ₹99, ₹79 and ₹49
+                    stores.
                   </p>
                   <button
                     onClick={() => setActivePanel(null)}
@@ -681,67 +747,77 @@ export function StorefrontLayout() {
               ) : (
                 <div>
                   <div className="max-h-[45vh] space-y-3 overflow-auto pr-1">
-                    {Object.entries(bundleQuantities).map(([bundleKey, quantity]) => {
-                      const bundleIndex = bundleOffers.findIndex(
-                        (item, index) => (item.id ?? `bundle-${index}`) === bundleKey,
-                      );
-                      const bundle = bundleOffers[bundleIndex];
-                      if (!bundle) return null;
-                      const bundlePrice = bundle.price ?? storefrontContent.bundlePrice;
-                      const originalPrice =
-                        bundle.originalPrice ?? storefrontContent.bundleOriginalPrice;
-                      const bundleProducts = bundle.productIds
-                        .map((id) => products.find((product) => product.id === id))
-                        .filter((product) => product !== undefined);
-                      return (
-                        <article className="bundle-cart-row" key={`cart-bundle-${bundleKey}`}>
-                          <div className="bundle-cart-heading">
-                            <span className="bundle-cart-icon">
-                              <Icon name="gift" size={20} />
-                            </span>
-                            <div>
-                              <span>₹{bundlePrice} curated bundle</span>
-                              <h3>{bundle.title}</h3>
-                            </div>
-                            <div className="quantity-control">
-                              <button
-                                onClick={() => updateBundle(bundleKey, -1)}
-                                aria-label={`Remove one ${bundle.title} bundle`}
-                              >
-                                <Icon name="minus" size={12} />
-                              </button>
-                              <span>{quantity}</span>
-                              <button
-                                onClick={() => updateBundle(bundleKey, 1)}
-                                aria-label={`Add one ${bundle.title} bundle`}
-                              >
-                                <Icon name="plus" size={12} />
-                              </button>
-                            </div>
-                          </div>
-                          <div className="bundle-cart-products">
-                            {bundleProducts.map((product) => (
-                              <div key={product.id}>
-                                <span className={`tone-${product.tone}`}>
-                                  <Icon name={product.icon} size={14} />
-                                </span>
-                                <p>{product.name}</p>
-                                {quantity > 1 && <b>×{quantity}</b>}
+                    {Object.entries(bundleQuantities).map(
+                      ([bundleKey, quantity]) => {
+                        const bundleIndex = bundleOffers.findIndex(
+                          (item, index) =>
+                            (item.id ?? `bundle-${index}`) === bundleKey,
+                        );
+                        const bundle = bundleOffers[bundleIndex];
+                        if (!bundle) return null;
+                        const bundlePrice =
+                          bundle.price ?? storefrontContent.bundlePrice;
+                        const originalPrice =
+                          bundle.originalPrice ??
+                          storefrontContent.bundleOriginalPrice;
+                        const bundleProducts = bundle.productIds
+                          .map((id) =>
+                            products.find((product) => product.id === id),
+                          )
+                          .filter((product) => product !== undefined);
+                        return (
+                          <article
+                            className="bundle-cart-row"
+                            key={`cart-bundle-${bundleKey}`}
+                          >
+                            <div className="bundle-cart-heading">
+                              <span className="bundle-cart-icon">
+                                <Icon name="gift" size={20} />
+                              </span>
+                              <div>
+                                <span>₹{bundlePrice} curated bundle</span>
+                                <h3>{bundle.title}</h3>
                               </div>
-                            ))}
-                          </div>
-                          <div className="bundle-cart-footer">
-                            <button onClick={() => clearBundle(bundleKey)}>
-                              <Icon name="close" size={12} /> Clear bundle
-                            </button>
-                            <div>
-                              <s>₹{originalPrice * quantity}</s>
-                              <strong>₹{bundlePrice * quantity}</strong>
+                              <div className="quantity-control">
+                                <button
+                                  onClick={() => updateBundle(bundleKey, -1)}
+                                  aria-label={`Remove one ${bundle.title} bundle`}
+                                >
+                                  <Icon name="minus" size={12} />
+                                </button>
+                                <span>{quantity}</span>
+                                <button
+                                  onClick={() => updateBundle(bundleKey, 1)}
+                                  aria-label={`Add one ${bundle.title} bundle`}
+                                >
+                                  <Icon name="plus" size={12} />
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        </article>
-                      );
-                    })}
+                            <div className="bundle-cart-products">
+                              {bundleProducts.map((product) => (
+                                <div key={product.id}>
+                                  <span className={`tone-${product.tone}`}>
+                                    <Icon name={product.icon} size={14} />
+                                  </span>
+                                  <p>{product.name}</p>
+                                  {quantity > 1 && <b>×{quantity}</b>}
+                                </div>
+                              ))}
+                            </div>
+                            <div className="bundle-cart-footer">
+                              <button onClick={() => clearBundle(bundleKey)}>
+                                <Icon name="close" size={12} /> Clear bundle
+                              </button>
+                              <div>
+                                <s>₹{originalPrice * quantity}</s>
+                                <strong>₹{bundlePrice * quantity}</strong>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      },
+                    )}
 
                     {products
                       .filter((product) => cart[product.id])
@@ -759,8 +835,12 @@ export function StorefrontLayout() {
                             <span className="text-[8px] font-extrabold uppercase tracking-[0.12em] text-[#00a8a8]">
                               Single item
                             </span>
-                            <h3 className="truncate text-sm font-bold">{product.name}</h3>
-                            <p className="text-xs text-[#648486]">₹{product.price} each</p>
+                            <h3 className="truncate text-sm font-bold">
+                              {product.name}
+                            </h3>
+                            <p className="text-xs text-[#648486]">
+                              ₹{product.price} each
+                            </p>
                           </div>
                           <div className="quantity-control">
                             <button onClick={() => updateCart(product.id, -1)}>
@@ -778,8 +858,13 @@ export function StorefrontLayout() {
                     {bundleSavings > 0 && (
                       <div className="mb-3 flex items-center justify-between rounded-xl bg-[#e3f5f5] px-3 py-2 text-xs font-bold text-[#00787c]">
                         <span>
-                          <span className="mr-1 inline-block text-[#e66a14]">●</span> Launch bundle
-                          applied{selectedBundleCount > 1 ? ` × ${selectedBundleCount}` : ""}
+                          <span className="mr-1 inline-block text-[#e66a14]">
+                            ●
+                          </span>{" "}
+                          Launch bundle applied
+                          {selectedBundleCount > 1
+                            ? ` × ${selectedBundleCount}`
+                            : ""}
                         </span>
                         <span>−₹{bundleSavings}</span>
                       </div>
@@ -802,7 +887,9 @@ export function StorefrontLayout() {
                     )}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs text-[#648486]">Estimated total</p>
+                        <p className="text-xs text-[#648486]">
+                          Estimated total
+                        </p>
                         <strong className="text-xl">₹{cartTotal}</strong>
                         {bundleSavings > 0 && (
                           <span className="ml-2 text-xs text-[#789496] line-through">
@@ -871,15 +958,19 @@ export function StorefrontLayout() {
                     </span>
                   </div>
                   {customerError && (
-                    <p role="alert" className="mt-2 text-xs font-semibold text-rose-700">
+                    <p
+                      role="alert"
+                      className="mt-2 text-xs font-semibold text-rose-700"
+                    >
                       {customerError}
                     </p>
                   )}
                   <div className="account-address-summary">
                     <Icon name="pin" size={18} />
                     <span className="flex-1">
-                      {capitalizeWords(accountForm.houseNo)}, {capitalizeWords(accountForm.street)}{" "}
-                      · Landmark: {capitalizeWords(accountForm.landmark)}
+                      {capitalizeWords(accountForm.houseNo)},{" "}
+                      {capitalizeWords(accountForm.street)} · Landmark:{" "}
+                      {capitalizeWords(accountForm.landmark)}
                     </span>
                     <button
                       type="button"
@@ -893,7 +984,10 @@ export function StorefrontLayout() {
                       <span>Edit details</span>
                     </button>
                   </div>
-                  <small>Your customer profile is saved securely with your store account.</small>
+                  <small>
+                    Your customer profile is saved securely with your store
+                    account.
+                  </small>
                   <section className="order-history-section">
                     <div className="order-history-header">
                       <div>
@@ -902,12 +996,15 @@ export function StorefrontLayout() {
                       </div>
                       {customerOrders.length > 0 && (
                         <span className="order-history-count">
-                          {customerOrders.length} {customerOrders.length === 1 ? "order" : "orders"}
+                          {customerOrders.length}{" "}
+                          {customerOrders.length === 1 ? "order" : "orders"}
                         </span>
                       )}
                     </div>
                     {isLoadingCustomerOrders && (
-                      <p className="text-xs text-[#668789]">Loading your orders…</p>
+                      <p className="text-xs text-[#668789]">
+                        Loading your orders…
+                      </p>
                     )}
                     {customerOrdersError && (
                       <p
@@ -933,9 +1030,15 @@ export function StorefrontLayout() {
                     {!customerOrdersError && customerOrders.length > 0 && (
                       <div className="order-history-list">
                         {customerOrders.map((order) => (
-                          <article key={order.id} className="order-history-card">
+                          <article
+                            key={order.id}
+                            className="order-history-card"
+                          >
                             <div className="order-history-card-top">
-                              <span className="order-history-bag" aria-hidden="true">
+                              <span
+                                className="order-history-bag"
+                                aria-hidden="true"
+                              >
                                 <Icon name="bag" size={16} />
                               </span>
                               <div className="min-w-0 flex-1">
@@ -948,13 +1051,19 @@ export function StorefrontLayout() {
                             </div>
                             <p className="order-history-items">
                               {order.items
-                                .map((item) => `${item.quantity} × ${item.name}`)
+                                .map(
+                                  (item) => `${item.quantity} × ${item.name}`,
+                                )
                                 .join(" · ")}
                             </p>
-                            {getTrackingStatus(order.status, order.deliveryStatus) ===
-                            "cancelled" ? (
+                            {getTrackingStatus(
+                              order.status,
+                              order.deliveryStatus,
+                            ) === "cancelled" ? (
                               <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
-                                <span className="mr-1.5" aria-hidden="true">✕</span>
+                                <span className="mr-1.5" aria-hidden="true">
+                                  ✕
+                                </span>
                                 Cancelled
                               </div>
                             ) : (
@@ -962,51 +1071,64 @@ export function StorefrontLayout() {
                                 className="mt-4 grid grid-cols-4"
                                 aria-label={`Order tracking: ${formatOrderStatus(getTrackingStatus(order.status, order.deliveryStatus))}`}
                               >
-                                {(["new", "processing", "shipped", "delivered"] as const).map(
-                                  (step, index) => {
-                                    const currentStatus = getTrackingStatus(
-                                      order.status,
-                                      order.deliveryStatus,
-                                    );
-                                    const activeIndex = ["new", "processing", "shipped", "delivered"].indexOf(
-                                      currentStatus,
-                                    );
-                                    const complete = index <= activeIndex;
-                                    return (
-                                      <div key={step} className="relative flex flex-col items-center">
-                                        {index > 0 && (
-                                          <span
-                                            className={`absolute right-1/2 top-[11px] h-0.5 w-full ${
-                                              index <= activeIndex ? "bg-[#00a8a8]" : "bg-[#dceaea]"
-                                            }`}
-                                            aria-hidden="true"
-                                          />
-                                        )}
+                                {(
+                                  [
+                                    "new",
+                                    "processing",
+                                    "shipped",
+                                    "delivered",
+                                  ] as const
+                                ).map((step, index) => {
+                                  const currentStatus = getTrackingStatus(
+                                    order.status,
+                                    order.deliveryStatus,
+                                  );
+                                  const activeIndex = [
+                                    "new",
+                                    "processing",
+                                    "shipped",
+                                    "delivered",
+                                  ].indexOf(currentStatus);
+                                  const complete = index <= activeIndex;
+                                  return (
+                                    <div
+                                      key={step}
+                                      className="relative flex flex-col items-center"
+                                    >
+                                      {index > 0 && (
                                         <span
-                                          className={`relative z-10 grid size-6 place-items-center rounded-full border text-[10px] font-extrabold ${
-                                            complete
-                                              ? "border-[#008f91] bg-[#008f91] text-white"
-                                              : "border-[#d2e3e4] bg-white text-[#91a8a9]"
+                                          className={`absolute right-1/2 top-[11px] h-0.5 w-full ${
+                                            index <= activeIndex
+                                              ? "bg-[#00a8a8]"
+                                              : "bg-[#dceaea]"
                                           }`}
                                           aria-hidden="true"
-                                        >
-                                          {complete ? "✓" : index + 1}
-                                        </span>
-                                        <span
-                                          className={`mt-1.5 text-center text-[9px] font-bold ${
-                                            index === activeIndex
-                                              ? "text-[#03444a]"
-                                              : complete
-                                                ? "text-[#398486]"
-                                                : "text-[#91a8a9]"
-                                          }`}
-                                        >
-                                          {formatOrderStatus(step)}
-                                        </span>
-                                      </div>
-                                    );
-                                  },
-                                )}
+                                        />
+                                      )}
+                                      <span
+                                        className={`relative z-10 grid size-6 place-items-center rounded-full border text-[10px] font-extrabold ${
+                                          complete
+                                            ? "border-[#008f91] bg-[#008f91] text-white"
+                                            : "border-[#d2e3e4] bg-white text-[#91a8a9]"
+                                        }`}
+                                        aria-hidden="true"
+                                      >
+                                        {complete ? "✓" : index + 1}
+                                      </span>
+                                      <span
+                                        className={`mt-1.5 text-center text-[9px] font-bold ${
+                                          index === activeIndex
+                                            ? "text-[#03444a]"
+                                            : complete
+                                              ? "text-[#398486]"
+                                              : "text-[#91a8a9]"
+                                        }`}
+                                      >
+                                        {formatOrderStatus(step)}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
                               </div>
                             )}
                             <div className="mt-3 flex justify-end">
@@ -1021,10 +1143,14 @@ export function StorefrontLayout() {
                                 }
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#b9dcde] px-3 py-1.5 text-[10px] font-bold text-[#03444a] transition hover:bg-[#eff9f9]"
                               >
-                                {expandedInvoiceId === order.id ? "Hide invoice" : "View invoice"}
+                                {expandedInvoiceId === order.id
+                                  ? "Hide invoice"
+                                  : "View invoice"}
                                 <span
                                   className={`transition-transform ${
-                                    expandedInvoiceId === order.id ? "rotate-90" : ""
+                                    expandedInvoiceId === order.id
+                                      ? "rotate-90"
+                                      : ""
                                   }`}
                                 >
                                   <Icon name="chevron" size={12} />
@@ -1059,7 +1185,9 @@ export function StorefrontLayout() {
                   </section>
                   <div className="mt-4 flex min-w-0 items-center gap-2 border-t border-[#e2eeee] pt-4">
                     <p className="min-w-0 flex-1 truncate text-[11px] text-[#668789]">
-                      <strong className="mr-1 text-[#03444a]">Need a hand?</strong>
+                      <strong className="mr-1 text-[#03444a]">
+                        Need a hand?
+                      </strong>
                       Contact support for account or order help.
                     </p>
                     {supportHref ? (
@@ -1123,13 +1251,16 @@ export function StorefrontLayout() {
                       if (isEditingCustomer) {
                         setIsSavingAccountDetails(true);
                         try {
-                          if (await saveCustomerProfile()) setIsEditingAccount(false);
+                          if (await saveCustomerProfile())
+                            setIsEditingAccount(false);
                         } finally {
                           setIsSavingAccountDetails(false);
                         }
                         return;
                       }
-                      startOtpVerification(accountMode === "signin" ? "signin" : "account");
+                      startOtpVerification(
+                        accountMode === "signin" ? "signin" : "account",
+                      );
                     }}
                   >
                     {customerError && (
@@ -1157,7 +1288,10 @@ export function StorefrontLayout() {
                         readOnly={isEditingCustomer}
                         onChange={(event) => {
                           if (!isEditingCustomer) {
-                            setAccountForm({ ...accountForm, email: event.target.value });
+                            setAccountForm({
+                              ...accountForm,
+                              email: event.target.value,
+                            });
                           }
                         }}
                         placeholder="name@example.com"
@@ -1189,8 +1323,8 @@ export function StorefrontLayout() {
                             <div>
                               <strong>Local delivery test</strong>
                               <span>
-                                Currently serving selected areas within approximately 10 km of
-                                Bandlaguda Jagir.
+                                Currently serving selected areas within
+                                approximately 10 km of Bandlaguda Jagir.
                               </span>
                             </div>
                           </div>
@@ -1207,7 +1341,10 @@ export function StorefrontLayout() {
                             className="capitalize"
                             value={accountForm.name}
                             onChange={(event) =>
-                              setAccountForm({ ...accountForm, name: event.target.value })
+                              setAccountForm({
+                                ...accountForm,
+                                name: event.target.value,
+                              })
                             }
                             placeholder="Enter your full name"
                           />
@@ -1239,14 +1376,18 @@ export function StorefrontLayout() {
 
                         <label>
                           <span>
-                            Locality & PIN code <b className="text-[#e66a14]">*</b>
+                            Locality & PIN code{" "}
+                            <b className="text-[#e66a14]">*</b>
                           </span>
                           <select
                             required
                             className="capitalize"
                             value={accountForm.locality}
                             onChange={(event) =>
-                              setAccountForm({ ...accountForm, locality: event.target.value })
+                              setAccountForm({
+                                ...accountForm,
+                                locality: event.target.value,
+                              })
                             }
                           >
                             <option value="" disabled>
@@ -1263,7 +1404,8 @@ export function StorefrontLayout() {
                         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                           <label>
                             <span>
-                              House or flat no. <b className="text-[#e66a14]">*</b>
+                              House or flat no.{" "}
+                              <b className="text-[#e66a14]">*</b>
                             </span>
                             <input
                               required
@@ -1271,7 +1413,10 @@ export function StorefrontLayout() {
                               className="capitalize"
                               value={accountForm.houseNo}
                               onChange={(event) =>
-                                setAccountForm({ ...accountForm, houseNo: event.target.value })
+                                setAccountForm({
+                                  ...accountForm,
+                                  houseNo: event.target.value,
+                                })
                               }
                               placeholder="e.g. Flat 204 / H.No. 4-12"
                             />
@@ -1288,7 +1433,10 @@ export function StorefrontLayout() {
                               className="capitalize"
                               value={accountForm.street}
                               onChange={(event) =>
-                                setAccountForm({ ...accountForm, street: event.target.value })
+                                setAccountForm({
+                                  ...accountForm,
+                                  street: event.target.value,
+                                })
                               }
                               placeholder="Street, road or colony name"
                             />
@@ -1305,7 +1453,10 @@ export function StorefrontLayout() {
                             className="capitalize"
                             value={accountForm.landmark}
                             onChange={(event) =>
-                              setAccountForm({ ...accountForm, landmark: event.target.value })
+                              setAccountForm({
+                                ...accountForm,
+                                landmark: event.target.value,
+                              })
                             }
                             placeholder="Nearby temple, school, gate or shop"
                           />
@@ -1317,16 +1468,17 @@ export function StorefrontLayout() {
                           </p>
                         ) : (
                           <p className="account-coverage">
-                            <Icon name="shield" size={14} /> We’ll email a one-time code to verify
-                            your address. Your phone number is saved for delivery updates.
+                            <Icon name="shield" size={14} /> We’ll email a
+                            one-time code to verify your address. Your phone
+                            number is saved for delivery updates.
                           </p>
                         )}
                       </>
                     )}
                     {accountMode === "signin" && !isEditingCustomer && (
                       <p className="text-xs leading-relaxed text-[#52777a]">
-                        We’ll email you a one-time code to securely sign in to your existing
-                        account.
+                        We’ll email you a one-time code to securely sign in to
+                        your existing account.
                       </p>
                     )}
                     {isEditingCustomer ? (
@@ -1359,7 +1511,9 @@ export function StorefrontLayout() {
                   {!isEditingCustomer && (
                     <div className="mt-4 flex min-w-0 items-center gap-2 border-t border-[#e2eeee] pt-4">
                       <p className="min-w-0 flex-1 truncate text-[11px] text-[#668789]">
-                        <strong className="mr-1 text-[#03444a]">Need a hand?</strong>
+                        <strong className="mr-1 text-[#03444a]">
+                          Need a hand?
+                        </strong>
                         Contact support for account or order help.
                       </p>
                       {supportHref ? (
@@ -1420,8 +1574,12 @@ export function StorefrontLayout() {
             </div>
 
             <div className="mt-4 rounded-2xl border border-[#d6e9ea] bg-white p-3">
-              <strong className="text-sm text-[#03444a]">{loggedInCustomerName}</strong>
-              <p className="mt-1 text-xs text-[#668789]">+91 {accountForm.phone}</p>
+              <strong className="text-sm text-[#03444a]">
+                {loggedInCustomerName}
+              </strong>
+              <p className="mt-1 text-xs text-[#668789]">
+                +91 {accountForm.phone}
+              </p>
               <p className="mt-1 text-xs leading-relaxed text-[#668789]">
                 {whatsappDeliveryAddress}
               </p>
@@ -1432,35 +1590,42 @@ export function StorefrontLayout() {
                 Items
               </h3>
               <div className="max-h-[30vh] space-y-2 overflow-y-auto pr-1">
-                {Object.entries(bundleQuantities).map(([bundleKey, quantity]) => {
-                  const bundleIndex = bundleOffers.findIndex(
-                    (bundle, index) => (bundle.id ?? `bundle-${index}`) === bundleKey,
-                  );
-                  const bundle = bundleOffers[bundleIndex];
-                  if (!bundle) return null;
-                  const bundlePrice = bundle.price ?? storefrontContent.bundlePrice;
-                  const includedNames = bundle.productIds
-                    .map((id) => products.find((product) => product.id === id)?.name)
-                    .filter((name): name is string => Boolean(name));
-                  return (
-                    <div
-                      key={`review-bundle-${bundleKey}`}
-                      className="flex items-start justify-between gap-3 rounded-xl bg-[#eff9f9] px-3 py-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#03444a]">
-                          {bundle.title} × {quantity}
-                        </p>
-                        <p className="mt-0.5 text-[10px] leading-relaxed text-[#668789]">
-                          {includedNames.join(", ")}
-                        </p>
+                {Object.entries(bundleQuantities).map(
+                  ([bundleKey, quantity]) => {
+                    const bundleIndex = bundleOffers.findIndex(
+                      (bundle, index) =>
+                        (bundle.id ?? `bundle-${index}`) === bundleKey,
+                    );
+                    const bundle = bundleOffers[bundleIndex];
+                    if (!bundle) return null;
+                    const bundlePrice =
+                      bundle.price ?? storefrontContent.bundlePrice;
+                    const includedNames = bundle.productIds
+                      .map(
+                        (id) =>
+                          products.find((product) => product.id === id)?.name,
+                      )
+                      .filter((name): name is string => Boolean(name));
+                    return (
+                      <div
+                        key={`review-bundle-${bundleKey}`}
+                        className="flex items-start justify-between gap-3 rounded-xl bg-[#eff9f9] px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#03444a]">
+                            {bundle.title} × {quantity}
+                          </p>
+                          <p className="mt-0.5 text-[10px] leading-relaxed text-[#668789]">
+                            {includedNames.join(", ")}
+                          </p>
+                        </div>
+                        <strong className="shrink-0 text-xs text-[#03444a]">
+                          ₹{bundlePrice * quantity}
+                        </strong>
                       </div>
-                      <strong className="shrink-0 text-xs text-[#03444a]">
-                        ₹{bundlePrice * quantity}
-                      </strong>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
                 {products
                   .filter((product) => cart[product.id])
                   .map((product) => (
@@ -1498,7 +1663,9 @@ export function StorefrontLayout() {
                 <span>Delivery charge</span>
                 {deliveryFee === 0 ? (
                   <span>
-                    <s className="mr-1 text-[#9aadae]">₹{storefrontContent.deliveryFee}</s>
+                    <s className="mr-1 text-[#9aadae]">
+                      ₹{storefrontContent.deliveryFee}
+                    </s>
                     <strong className="text-[#00787c]">FREE</strong>
                   </span>
                 ) : (
@@ -1510,7 +1677,8 @@ export function StorefrontLayout() {
                 <span>₹{grandTotal}</span>
               </div>
               <p className="text-[10px] text-[#668789]">
-                Free delivery on orders above ₹{storefrontContent.freeDeliveryThreshold}.
+                Free delivery on orders above ₹
+                {storefrontContent.freeDeliveryThreshold}.
               </p>
             </div>
 
@@ -1580,8 +1748,8 @@ export function StorefrontLayout() {
             {(!customerId || customerAddressMode === "search") && (
               <p className="mt-2 text-xs leading-relaxed text-[#52777a]">
                 We currently serve nearby{" "}
-                <strong className="text-[#03444a]">Bandlaguda Jagir</strong> locations (within ~10
-                km) to deliver our products promptly.
+                <strong className="text-[#03444a]">Bandlaguda Jagir</strong>{" "}
+                locations (within ~10 km) to deliver our products promptly.
               </p>
             )}
 
@@ -1598,7 +1766,14 @@ export function StorefrontLayout() {
                     <rect width="24" height="5.33" fill="#FF9933" />
                     <rect y="5.33" width="24" height="5.34" fill="#FFFFFF" />
                     <rect y="10.67" width="24" height="5.33" fill="#138808" />
-                    <circle cx="12" cy="8" r="2" fill="none" stroke="#000080" strokeWidth="1" />
+                    <circle
+                      cx="12"
+                      cy="8"
+                      r="2"
+                      fill="none"
+                      stroke="#000080"
+                      strokeWidth="1"
+                    />
                   </svg>
                   <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#03444a]">
                     Bandlaguda Jagir Zone · Hyderabad
@@ -1609,7 +1784,9 @@ export function StorefrontLayout() {
                 </div>
 
                 <div className="relative mt-3">
-                  <div className={`location-search-box ${showLocationDropdown ? "active" : ""}`}>
+                  <div
+                    className={`location-search-box ${showLocationDropdown ? "active" : ""}`}
+                  >
                     <span className="text-[#00a8a8]">
                       <Icon name="search" size={17} />
                     </span>
@@ -1641,7 +1818,9 @@ export function StorefrontLayout() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setShowLocationDropdown((current) => !current)}
+                        onClick={() =>
+                          setShowLocationDropdown((current) => !current)
+                        }
                         className="grid size-6 shrink-0 place-items-center text-[#52777a]"
                         aria-label="Toggle locality dropdown"
                       >
@@ -1659,25 +1838,29 @@ export function StorefrontLayout() {
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-[#668789]">Supported PINs:</span>
-                    {(["500086", "500030", "500091", "500093"] as const).map((pin) => (
-                      <button
-                        key={pin}
-                        type="button"
-                        onClick={() => {
-                          setLocationQuery(pin);
-                          setPendingLocation(null);
-                          setShowLocationDropdown(true);
-                        }}
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
-                          locationQuery.startsWith(pin)
-                            ? "bg-[#e66a14] text-white"
-                            : "border border-[#cbe5e6] bg-[#f4fbfb] text-[#03444a] hover:border-[#00a8a8]"
-                        }`}
-                      >
-                        {pin}
-                      </button>
-                    ))}
+                    <span className="text-[10px] font-bold text-[#668789]">
+                      Supported PINs:
+                    </span>
+                    {(["500086", "500030", "500091", "500093"] as const).map(
+                      (pin) => (
+                        <button
+                          key={pin}
+                          type="button"
+                          onClick={() => {
+                            setLocationQuery(pin);
+                            setPendingLocation(null);
+                            setShowLocationDropdown(true);
+                          }}
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
+                            locationQuery.startsWith(pin)
+                              ? "bg-[#e66a14] text-white"
+                              : "border border-[#cbe5e6] bg-[#f4fbfb] text-[#03444a] hover:border-[#00a8a8]"
+                          }`}
+                        >
+                          {pin}
+                        </button>
+                      ),
+                    )}
                   </div>
 
                   {showLocationDropdown && (
@@ -1731,7 +1914,8 @@ export function StorefrontLayout() {
                             Not in our current ~10 km service zone
                           </p>
                           <p className="mt-1 text-[11px] leading-relaxed text-[#648486]">
-                            We currently deliver only to nearby Bandlaguda Jagir PIN codes:{" "}
+                            We currently deliver only to nearby Bandlaguda Jagir
+                            PIN codes:{" "}
                             <strong>500086, 500030, 500091 & 500093</strong>.
                           </p>
                         </div>
@@ -1745,7 +1929,9 @@ export function StorefrontLayout() {
             {customerId && customerAddressMode === "saved" && (
               <div className="mt-4">
                 {!accountCreated ? (
-                  <p className="text-xs text-[#668789]">Loading your saved address…</p>
+                  <p className="text-xs text-[#668789]">
+                    Loading your saved address…
+                  </p>
                 ) : (
                   <>
                     <p className="mb-3 text-xs leading-relaxed text-[#52777a]">
@@ -1760,16 +1946,22 @@ export function StorefrontLayout() {
                       </p>
                     )}
                     {isLoadingCustomerAddresses && (
-                      <p className="mb-3 text-xs text-[#668789]">Loading saved addresses…</p>
-                    )}
-                    {savedCustomerAddressOptions.length === 0 && !isLoadingCustomerAddresses && (
-                      <p className="mb-3 rounded-xl bg-[#eff9f9] px-3 py-3 text-xs text-[#668789]">
-                        No saved address found. Add a PIN location to get started.
+                      <p className="mb-3 text-xs text-[#668789]">
+                        Loading saved addresses…
                       </p>
                     )}
-                    {savedCustomerAddressOptions.length >= MAX_SAVED_CUSTOMER_ADDRESSES && (
+                    {savedCustomerAddressOptions.length === 0 &&
+                      !isLoadingCustomerAddresses && (
+                        <p className="mb-3 rounded-xl bg-[#eff9f9] px-3 py-3 text-xs text-[#668789]">
+                          No saved address found. Add a PIN location to get
+                          started.
+                        </p>
+                      )}
+                    {savedCustomerAddressOptions.length >=
+                      MAX_SAVED_CUSTOMER_ADDRESSES && (
                       <p className="mb-3 rounded-xl bg-[#eff9f9] px-3 py-2 text-xs font-semibold text-[#52777a]">
-                        You’ve reached the limit of {MAX_SAVED_CUSTOMER_ADDRESSES} saved addresses.
+                        You’ve reached the limit of{" "}
+                        {MAX_SAVED_CUSTOMER_ADDRESSES} saved addresses.
                       </p>
                     )}
                     <div className="max-h-56 space-y-2 overflow-y-auto">
@@ -1780,7 +1972,8 @@ export function StorefrontLayout() {
                           address.pin === selectedLocation.pin &&
                           capitalizeWords(address.houseNo) ===
                             capitalizeWords(accountForm.houseNo) &&
-                          capitalizeWords(address.street) === capitalizeWords(accountForm.street) &&
+                          capitalizeWords(address.street) ===
+                            capitalizeWords(accountForm.street) &&
                           capitalizeWords(address.landmark) ===
                             capitalizeWords(accountForm.landmark);
                         return (
@@ -1788,7 +1981,9 @@ export function StorefrontLayout() {
                             key={address.id}
                             type="button"
                             disabled={isSavingCustomerAddress}
-                            onClick={() => void selectSavedCustomerAddress(address)}
+                            onClick={() =>
+                              void selectSavedCustomerAddress(address)
+                            }
                             className={`w-full rounded-2xl border p-3 text-left transition ${
                               isCurrent
                                 ? "border-[#00a8a8] bg-[#eff9f9]"
@@ -1797,7 +1992,8 @@ export function StorefrontLayout() {
                           >
                             <span className="flex items-center justify-between gap-2">
                               <strong className="text-xs font-extrabold text-[#03444a]">
-                                {address.pin}, {capitalizeWords(address.locality)}
+                                {address.pin},{" "}
+                                {capitalizeWords(address.locality)}
                               </strong>
                               <span className="text-[10px] font-bold text-[#007f83]">
                                 {isSavingCustomerAddress
@@ -1819,11 +2015,13 @@ export function StorefrontLayout() {
                       onClick={beginAddingCustomerAddress}
                       disabled={
                         isLoadingCustomerAddresses ||
-                        savedCustomerAddressOptions.length >= MAX_SAVED_CUSTOMER_ADDRESSES
+                        savedCustomerAddressOptions.length >=
+                          MAX_SAVED_CUSTOMER_ADDRESSES
                       }
                       className="location-confirm-btn mt-4 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {savedCustomerAddressOptions.length >= MAX_SAVED_CUSTOMER_ADDRESSES
+                      {savedCustomerAddressOptions.length >=
+                      MAX_SAVED_CUSTOMER_ADDRESSES
                         ? "Address limit reached"
                         : "Add a new pin location"}
                     </button>
@@ -1846,90 +2044,100 @@ export function StorefrontLayout() {
               </button>
             )}
 
-            {customerId && customerAddressMode === "address" && pendingLocation && (
-              <form
-                className="account-form mt-4"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  setCustomerAddressError("");
-                  startOtpVerification("address");
-                }}
-              >
-                <p className="rounded-xl bg-[#eff9f9] px-3 py-2 text-xs font-semibold text-[#03444a]">
-                  New location: {pendingLocation.pin}, {capitalizeWords(pendingLocation.name)}
-                </p>
-                {customerAddressError && (
-                  <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                    {customerAddressError}
-                  </p>
-                )}
-                <label>
-                  <span>
-                    House or flat no. <b className="text-[#e66a14]">*</b>
-                  </span>
-                  <input
-                    required
-                    maxLength={100}
-                    autoComplete="address-line1"
-                    value={newCustomerAddress.houseNo}
-                    onChange={(event) =>
-                      setNewCustomerAddress({
-                        ...newCustomerAddress,
-                        houseNo: event.target.value,
-                      })
-                    }
-                    placeholder="e.g. Flat 204 / H.No. 4-12"
-                  />
-                </label>
-                <label>
-                  <span>
-                    Street <b className="text-[#e66a14]">*</b>
-                  </span>
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={200}
-                    value={newCustomerAddress.street}
-                    onChange={(event) =>
-                      setNewCustomerAddress({ ...newCustomerAddress, street: event.target.value })
-                    }
-                    placeholder="Street, road or colony name"
-                  />
-                </label>
-                <label>
-                  <span>
-                    Landmark <b className="text-[#e66a14]">*</b>
-                  </span>
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={150}
-                    value={newCustomerAddress.landmark}
-                    onChange={(event) =>
-                      setNewCustomerAddress({
-                        ...newCustomerAddress,
-                        landmark: event.target.value,
-                      })
-                    }
-                    placeholder="Nearby temple, school, gate or shop"
-                  />
-                </label>
-                <p className="text-xs leading-relaxed text-[#668789]">
-                  We’ll email a one-time code to {verifiedEmail || accountForm.email} to confirm
-                  this address.
-                </p>
-                <button className="location-confirm-btn" type="submit">
-                  Confirm with email code
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomerAddressMode("search")}
-                  className="text-center text-xs font-extrabold text-[#007f83] hover:underline"
+            {customerId &&
+              customerAddressMode === "address" &&
+              pendingLocation && (
+                <form
+                  className="account-form mt-4"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setCustomerAddressError("");
+                    startOtpVerification("address");
+                  }}
                 >
-                  Choose a different PIN
-                </button>
-              </form>
-            )}
+                  <p className="rounded-xl bg-[#eff9f9] px-3 py-2 text-xs font-semibold text-[#03444a]">
+                    New location: {pendingLocation.pin},{" "}
+                    {capitalizeWords(pendingLocation.name)}
+                  </p>
+                  {customerAddressError && (
+                    <p
+                      role="alert"
+                      className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700"
+                    >
+                      {customerAddressError}
+                    </p>
+                  )}
+                  <label>
+                    <span>
+                      House or flat no. <b className="text-[#e66a14]">*</b>
+                    </span>
+                    <input
+                      required
+                      maxLength={100}
+                      autoComplete="address-line1"
+                      value={newCustomerAddress.houseNo}
+                      onChange={(event) =>
+                        setNewCustomerAddress({
+                          ...newCustomerAddress,
+                          houseNo: event.target.value,
+                        })
+                      }
+                      placeholder="e.g. Flat 204 / H.No. 4-12"
+                    />
+                  </label>
+                  <label>
+                    <span>
+                      Street <b className="text-[#e66a14]">*</b>
+                    </span>
+                    <input
+                      required
+                      minLength={2}
+                      maxLength={200}
+                      value={newCustomerAddress.street}
+                      onChange={(event) =>
+                        setNewCustomerAddress({
+                          ...newCustomerAddress,
+                          street: event.target.value,
+                        })
+                      }
+                      placeholder="Street, road or colony name"
+                    />
+                  </label>
+                  <label>
+                    <span>
+                      Landmark <b className="text-[#e66a14]">*</b>
+                    </span>
+                    <input
+                      required
+                      minLength={2}
+                      maxLength={150}
+                      value={newCustomerAddress.landmark}
+                      onChange={(event) =>
+                        setNewCustomerAddress({
+                          ...newCustomerAddress,
+                          landmark: event.target.value,
+                        })
+                      }
+                      placeholder="Nearby temple, school, gate or shop"
+                    />
+                  </label>
+                  <p className="text-xs leading-relaxed text-[#668789]">
+                    We’ll email a one-time code to{" "}
+                    {verifiedEmail || accountForm.email} to confirm this
+                    address.
+                  </p>
+                  <button className="location-confirm-btn" type="submit">
+                    Confirm with email code
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerAddressMode("search")}
+                    className="text-center text-xs font-extrabold text-[#007f83] hover:underline"
+                  >
+                    Choose a different PIN
+                  </button>
+                </form>
+              )}
 
             {!customerId && (
               <button
@@ -1971,7 +2179,10 @@ export function StorefrontLayout() {
                         ? "New address confirmation"
                         : "Account verification"}
                   </span>
-                  <h2 id="otp-modal-title" className="font-display text-xl text-[#03444a]">
+                  <h2
+                    id="otp-modal-title"
+                    className="font-display text-xl text-[#03444a]"
+                  >
                     Verify Email Code
                   </h2>
                 </div>
@@ -1988,7 +2199,10 @@ export function StorefrontLayout() {
 
             <p className="mt-3 text-xs leading-relaxed text-[#52777a]">
               We’ve sent a six-digit verification code to{" "}
-              <strong className="text-[#03444a]">{otpEmail || accountForm.email}</strong>.{" "}
+              <strong className="text-[#03444a]">
+                {otpEmail || accountForm.email}
+              </strong>
+              .{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -2001,7 +2215,11 @@ export function StorefrontLayout() {
               </button>
             </p>
 
-            <div className="otp-inputs" role="group" aria-label="6-digit email code">
+            <div
+              className="otp-inputs"
+              role="group"
+              aria-label="6-digit email code"
+            >
               {otpDigits.map((digit, index) => (
                 <input
                   key={index}
@@ -2027,11 +2245,15 @@ export function StorefrontLayout() {
                       });
                       setOtpDigits(next);
                       setOtpError("");
-                      otpInputRefs.current[Math.min(5, pasted.length - 1)]?.focus();
+                      otpInputRefs.current[
+                        Math.min(5, pasted.length - 1)
+                      ]?.focus();
                     }
                   }}
                   onChange={(event) => {
-                    const value = event.target.value.replace(/\D/g, "").slice(-1);
+                    const value = event.target.value
+                      .replace(/\D/g, "")
+                      .slice(-1);
                     const next = [...otpDigits];
                     next[index] = value;
                     setOtpDigits(next);
@@ -2041,7 +2263,11 @@ export function StorefrontLayout() {
                     }
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === "Backspace" && !otpDigits[index] && index > 0) {
+                    if (
+                      event.key === "Backspace" &&
+                      !otpDigits[index] &&
+                      index > 0
+                    ) {
                       otpInputRefs.current[index - 1]?.focus();
                     }
                   }}
@@ -2058,7 +2284,9 @@ export function StorefrontLayout() {
             <div className="mt-3.5 flex items-center justify-between text-[11px] text-[#5f7f81]">
               <span>Didn’t receive the email?</span>
               {otpTimer > 0 ? (
-                <strong className="text-[#03444a]">Resend in {otpTimer}s</strong>
+                <strong className="text-[#03444a]">
+                  Resend in {otpTimer}s
+                </strong>
               ) : (
                 <button
                   type="button"
@@ -2073,7 +2301,9 @@ export function StorefrontLayout() {
 
             <button
               type="submit"
-              disabled={otpDigits.join("").length < 6 || isSendingOtp || isVerifyingOtp}
+              disabled={
+                otpDigits.join("").length < 6 || isSendingOtp || isVerifyingOtp
+              }
               className="otp-verify-btn"
             >
               <span>

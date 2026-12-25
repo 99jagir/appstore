@@ -137,11 +137,16 @@ export function CheckoutPage() {
         >
           <Icon name="back" size={16} />
           <span>
-            {!placedOrder && checkoutStep === "payment" ? "Back to address" : "Continue shopping"}
+            {!placedOrder && checkoutStep === "payment"
+              ? "Back to address"
+              : "Continue shopping"}
           </span>
         </button>
         {!placedOrder && cartCount > 0 && checkoutStep === "address" && (
-          <button className="inner-switch-btn" onClick={() => setActivePanel("cart")}>
+          <button
+            className="inner-switch-btn"
+            onClick={() => setActivePanel("cart")}
+          >
             <Icon name="cart" size={14} />
             <span>Edit cart ({cartCount})</span>
           </button>
@@ -155,21 +160,35 @@ export function CheckoutPage() {
 
       {!placedOrder && cartCount > 0 && (
         <div className="checkout-stepper" aria-label="Checkout progress">
-          <div className={`checkout-step ${checkoutStep === "address" ? "active" : "done"}`}>
+          <div
+            className={`checkout-step ${checkoutStep === "address" ? "active" : "done"}`}
+          >
             <span>
-              {checkoutStep === "payment" ? <Icon name="check" size={12} strokeWidth={2.6} /> : "1"}
+              {checkoutStep === "payment" ? (
+                <Icon name="check" size={12} strokeWidth={2.6} />
+              ) : (
+                "1"
+              )}
             </span>
             <strong>Address</strong>
           </div>
           <i className={checkoutStep === "payment" ? "done" : ""} />
-          <div className={`checkout-step ${checkoutStep === "payment" ? "done" : ""}`}>
+          <div
+            className={`checkout-step ${checkoutStep === "payment" ? "done" : ""}`}
+          >
             <span>
-              {checkoutStep === "payment" ? <Icon name="check" size={12} strokeWidth={2.6} /> : "2"}
+              {checkoutStep === "payment" ? (
+                <Icon name="check" size={12} strokeWidth={2.6} />
+              ) : (
+                "2"
+              )}
             </span>
             <strong>OTP Verify</strong>
           </div>
           <i className={checkoutStep === "payment" ? "done" : ""} />
-          <div className={`checkout-step ${checkoutStep === "payment" ? "active" : ""}`}>
+          <div
+            className={`checkout-step ${checkoutStep === "payment" ? "active" : ""}`}
+          >
             <span>3</span>
             <strong>Payment</strong>
           </div>
@@ -188,7 +207,8 @@ export function CheckoutPage() {
           <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#52777a] sm:text-sm">
             Your test order of{" "}
             <strong>
-              {placedOrder.itemCount} {placedOrder.itemCount === 1 ? "item" : "items"}
+              {placedOrder.itemCount}{" "}
+              {placedOrder.itemCount === 1 ? "item" : "items"}
             </strong>{" "}
             has been confirmed for doorstep delivery in{" "}
             <strong>
@@ -202,8 +222,8 @@ export function CheckoutPage() {
               <span>Delivery address</span>
               <strong>{capitalizeWords(placedOrder.addressLine)}</strong>
               <small>
-                {capitalizeWords(placedOrder.locality)}, Hyderabad — {placedOrder.pin} · +91{" "}
-                {placedOrder.phone}
+                {capitalizeWords(placedOrder.locality)}, Hyderabad —{" "}
+                {placedOrder.pin} · +91 {placedOrder.phone}
               </small>
             </div>
             <div className="checkout-receipt-meta">
@@ -219,7 +239,9 @@ export function CheckoutPage() {
               </div>
               <div>
                 <span>
-                  {placedOrder.paymentMethod === "upi_now" ? "Amount paid" : "Total payable"}
+                  {placedOrder.paymentMethod === "upi_now"
+                    ? "Amount paid"
+                    : "Total payable"}
                 </span>
                 <strong className="text-[#e66a14]">₹{placedOrder.total}</strong>
               </div>
@@ -252,7 +274,8 @@ export function CheckoutPage() {
             Your checkout basket is empty
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#648486]">
-            Add items from our ₹199, ₹99, ₹79, ₹49 or ₹249 Bundle stores to proceed with checkout.
+            Add items from our ₹199, ₹99, ₹79, ₹49 or ₹249 Bundle stores to
+            proceed with checkout.
           </p>
           <button
             type="button"
@@ -312,15 +335,17 @@ export function CheckoutPage() {
 
                   <div className="mt-3.5 rounded-xl border border-[#d7ecee] bg-white p-3.5 text-xs leading-relaxed text-[#234d50]">
                     <p className="font-bold text-[#03444a]">
-                      {capitalizeWords(accountForm.houseNo)}, {capitalizeWords(accountForm.street)}
+                      {capitalizeWords(accountForm.houseNo)},{" "}
+                      {capitalizeWords(accountForm.street)}
                     </p>
                     <p className="mt-0.5 text-[#52777a]">
                       Landmark: {capitalizeWords(accountForm.landmark)}
                     </p>
                     <p className="mt-1 font-extrabold text-[#00787c]">
                       {capitalizeWords(accountForm.locality)}, Hyderabad — PIN{" "}
-                      {serviceAreas.find((area) => area.name === accountForm.locality)?.pin ||
-                        selectedLocation.pin}
+                      {serviceAreas.find(
+                        (area) => area.name === accountForm.locality,
+                      )?.pin || selectedLocation.pin}
                     </p>
                   </div>
                   {savedCustomerAddressOptions.length > 1 && (
@@ -365,7 +390,8 @@ export function CheckoutPage() {
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-xs font-extrabold text-[#03444a]">
-                                  {address.pin}, {capitalizeWords(address.locality)}
+                                  {address.pin},{" "}
+                                  {capitalizeWords(address.locality)}
                                 </span>
                                 <span className="mt-1 block text-[11px] leading-relaxed text-[#668789]">
                                   {capitalizeWords(address.addressLine)}
@@ -397,7 +423,10 @@ export function CheckoutPage() {
                         className="capitalize"
                         value={accountForm.name}
                         onChange={(event) =>
-                          setAccountForm({ ...accountForm, name: event.target.value })
+                          setAccountForm({
+                            ...accountForm,
+                            name: event.target.value,
+                          })
                         }
                         placeholder="Receiver full name"
                       />
@@ -439,7 +468,10 @@ export function CheckoutPage() {
                         autoComplete="email"
                         value={accountForm.email}
                         onChange={(event) =>
-                          setAccountForm({ ...accountForm, email: event.target.value })
+                          setAccountForm({
+                            ...accountForm,
+                            email: event.target.value,
+                          })
                         }
                         placeholder="name@example.com"
                       />
@@ -454,7 +486,10 @@ export function CheckoutPage() {
                         className="capitalize"
                         value={accountForm.locality}
                         onChange={(event) =>
-                          setAccountForm({ ...accountForm, locality: event.target.value })
+                          setAccountForm({
+                            ...accountForm,
+                            locality: event.target.value,
+                          })
                         }
                       >
                         <option value="" disabled>
@@ -480,7 +515,10 @@ export function CheckoutPage() {
                         className="capitalize"
                         value={accountForm.houseNo}
                         onChange={(event) =>
-                          setAccountForm({ ...accountForm, houseNo: event.target.value })
+                          setAccountForm({
+                            ...accountForm,
+                            houseNo: event.target.value,
+                          })
                         }
                         placeholder="e.g. Flat 204 / H.No. 4-12"
                       />
@@ -497,7 +535,10 @@ export function CheckoutPage() {
                         className="capitalize"
                         value={accountForm.street}
                         onChange={(event) =>
-                          setAccountForm({ ...accountForm, street: event.target.value })
+                          setAccountForm({
+                            ...accountForm,
+                            street: event.target.value,
+                          })
                         }
                         placeholder="Street, road or colony name"
                       />
@@ -514,7 +555,10 @@ export function CheckoutPage() {
                       className="capitalize"
                       value={accountForm.landmark}
                       onChange={(event) =>
-                        setAccountForm({ ...accountForm, landmark: event.target.value })
+                        setAccountForm({
+                          ...accountForm,
+                          landmark: event.target.value,
+                        })
                       }
                       placeholder="Nearby temple, school, gate or shop"
                     />
@@ -554,7 +598,8 @@ export function CheckoutPage() {
                 <div>
                   <span className="eyebrow">Order review</span>
                   <h2 className="font-display mt-0.5 text-xl text-[#03444a]">
-                    Order Summary ({cartCount} {cartCount === 1 ? "item" : "items"})
+                    Order Summary ({cartCount}{" "}
+                    {cartCount === 1 ? "item" : "items"})
                   </h2>
                 </div>
               </div>
@@ -574,45 +619,52 @@ export function CheckoutPage() {
               )}
 
               <div className="mt-3 max-h-[300px] space-y-2.5 overflow-y-auto pr-1">
-                {Object.entries(bundleQuantities).map(([bundleKey, quantity]) => {
-                  const bundleIndex = bundleOffers.findIndex(
-                    (item, index) => (item.id ?? `bundle-${index}`) === bundleKey,
-                  );
-                  const bundle = bundleOffers[bundleIndex];
-                  if (!bundle) return null;
-                  const bundlePrice = bundle.price ?? storefrontContent.bundlePrice;
-                  const originalPrice =
-                    bundle.originalPrice ?? storefrontContent.bundleOriginalPrice;
-                  const bundleProducts = bundle.productIds.map((id) =>
-                    products.find((product) => product.id === id)!,
-                  );
-                  return (
-                    <div
-                      key={`chk-bundle-${bundleKey}`}
-                      className="rounded-2xl border border-[#9ad3da] bg-[#f6fcfc] p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#e66a14]">
-                            ₹{bundlePrice} Bundle × {quantity}
-                          </span>
-                          <h3 className="text-xs font-extrabold text-[#03444a]">{bundle.title}</h3>
+                {Object.entries(bundleQuantities).map(
+                  ([bundleKey, quantity]) => {
+                    const bundleIndex = bundleOffers.findIndex(
+                      (item, index) =>
+                        (item.id ?? `bundle-${index}`) === bundleKey,
+                    );
+                    const bundle = bundleOffers[bundleIndex];
+                    if (!bundle) return null;
+                    const bundlePrice =
+                      bundle.price ?? storefrontContent.bundlePrice;
+                    const originalPrice =
+                      bundle.originalPrice ??
+                      storefrontContent.bundleOriginalPrice;
+                    const bundleProducts = bundle.productIds.map(
+                      (id) => products.find((product) => product.id === id)!,
+                    );
+                    return (
+                      <div
+                        key={`chk-bundle-${bundleKey}`}
+                        className="rounded-2xl border border-[#9ad3da] bg-[#f6fcfc] p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#e66a14]">
+                              ₹{bundlePrice} Bundle × {quantity}
+                            </span>
+                            <h3 className="text-xs font-extrabold text-[#03444a]">
+                              {bundle.title}
+                            </h3>
+                          </div>
+                          <div className="text-right">
+                            <span className="mr-1.5 text-[10px] text-[#8ca5a7] line-through">
+                              ₹{originalPrice * quantity}
+                            </span>
+                            <strong className="font-display text-sm text-[#03444a]">
+                              ₹{bundlePrice * quantity}
+                            </strong>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className="mr-1.5 text-[10px] text-[#8ca5a7] line-through">
-                            ₹{originalPrice * quantity}
-                          </span>
-                          <strong className="font-display text-sm text-[#03444a]">
-                            ₹{bundlePrice * quantity}
-                          </strong>
-                        </div>
+                        <p className="mt-1.5 text-[10px] leading-relaxed text-[#52777a]">
+                          {bundleProducts.map((item) => item.name).join(" + ")}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-[10px] leading-relaxed text-[#52777a]">
-                        {bundleProducts.map((item) => item.name).join(" + ")}
-                      </p>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
 
                 {products
                   .filter((product) => cart[product.id])
@@ -656,7 +708,9 @@ export function CheckoutPage() {
                   <span>Delivery fee</span>
                   {deliveryFee === 0 ? (
                     <span>
-                      <s className="mr-1 text-[#8ca5a7]">₹{storefrontContent.deliveryFee}</s>
+                      <s className="mr-1 text-[#8ca5a7]">
+                        ₹{storefrontContent.deliveryFee}
+                      </s>
                       <strong className="text-[#00787c]">FREE</strong>
                     </span>
                   ) : (
@@ -665,7 +719,9 @@ export function CheckoutPage() {
                 </div>
                 <div className="flex items-center justify-between border-t border-[#dceef0] pt-2.5 text-sm">
                   <strong className="text-[#03444a]">Grand total</strong>
-                  <strong className="font-display text-xl text-[#e66a14]">₹{grandTotal}</strong>
+                  <strong className="font-display text-xl text-[#e66a14]">
+                    ₹{grandTotal}
+                  </strong>
                 </div>
               </div>
 
@@ -678,7 +734,8 @@ export function CheckoutPage() {
                 <Icon name="arrow" size={16} />
               </button>
               <p className="mt-2.5 text-center text-[10px] font-semibold text-[#668789]">
-                Verify your email address with a one-time code to continue to payment.
+                Verify your email address with a one-time code to continue to
+                payment.
               </p>
             </div>
           </div>
@@ -694,17 +751,20 @@ export function CheckoutPage() {
                   </span>
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#00787c]">
-                      Delivering to · {verifiedEmail || accountForm.email} (email verified)
+                      Delivering to · {verifiedEmail || accountForm.email}{" "}
+                      (email verified)
                     </span>
                     <h2 className="mt-0.5 text-sm font-extrabold text-[#03444a]">
                       {capitalizeWords(accountForm.name)}
                     </h2>
                     <p className="mt-0.5 text-xs text-[#52777a]">
-                      {capitalizeWords(accountForm.houseNo)}, {capitalizeWords(accountForm.street)},
-                      Landmark: {capitalizeWords(accountForm.landmark)} ·{" "}
+                      {capitalizeWords(accountForm.houseNo)},{" "}
+                      {capitalizeWords(accountForm.street)}, Landmark:{" "}
+                      {capitalizeWords(accountForm.landmark)} ·{" "}
                       {capitalizeWords(accountForm.locality)} (
-                      {serviceAreas.find((area) => area.name === accountForm.locality)?.pin ||
-                        selectedLocation.pin}
+                      {serviceAreas.find(
+                        (area) => area.name === accountForm.locality,
+                      )?.pin || selectedLocation.pin}
                       )
                     </p>
                   </div>
@@ -743,7 +803,10 @@ export function CheckoutPage() {
                           Instant
                         </span>
                       </div>
-                      <small>Pay ₹{grandTotal} using Google Pay, PhonePe, Paytm or UPI ID</small>
+                      <small>
+                        Pay ₹{grandTotal} using Google Pay, PhonePe, Paytm or
+                        UPI ID
+                      </small>
                     </div>
                   </div>
 
@@ -787,7 +850,10 @@ export function CheckoutPage() {
                   <span className="payment-radio" />
                   <div>
                     <strong>Scan UPI QR on Delivery</strong>
-                    <small>Scan our delivery partner’s QR code when your basket arrives</small>
+                    <small>
+                      Scan our delivery partner’s QR code when your basket
+                      arrives
+                    </small>
                   </div>
                 </button>
 
@@ -823,7 +889,9 @@ export function CheckoutPage() {
           <div className="checkout-summary-col">
             <div className="checkout-card">
               <span className="eyebrow">Final bill summary</span>
-              <h2 className="font-display mt-0.5 text-xl text-[#03444a]">Bill to Pay</h2>
+              <h2 className="font-display mt-0.5 text-xl text-[#03444a]">
+                Bill to Pay
+              </h2>
 
               <div className="mt-4 space-y-2.5 border-t border-[#dceef0] pt-3.5 text-xs">
                 <div className="flex items-center justify-between text-[#52777a]">
@@ -840,7 +908,9 @@ export function CheckoutPage() {
                   <span>Delivery fee</span>
                   {deliveryFee === 0 ? (
                     <span>
-                      <s className="mr-1 text-[#8ca5a7]">₹{storefrontContent.deliveryFee}</s>
+                      <s className="mr-1 text-[#8ca5a7]">
+                        ₹{storefrontContent.deliveryFee}
+                      </s>
                       <strong className="text-[#00787c]">FREE</strong>
                     </span>
                   ) : (
@@ -849,7 +919,9 @@ export function CheckoutPage() {
                 </div>
                 <div className="flex items-center justify-between border-t border-[#dceef0] pt-3 text-sm">
                   <strong className="text-[#03444a]">Amount payable</strong>
-                  <strong className="font-display text-2xl text-[#e66a14]">₹{grandTotal}</strong>
+                  <strong className="font-display text-2xl text-[#e66a14]">
+                    ₹{grandTotal}
+                  </strong>
                 </div>
               </div>
 
