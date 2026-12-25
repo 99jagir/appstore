@@ -1,0 +1,257 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    function customerNotDeleted(uid) {
+      return !exists(/databases/$(database)/documents/deletedCustomerUids/$(uid));
+    }
+
+    function isVerifiedCustomer(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && customerNotDeleted(uid);
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /bundles/{bundleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /serviceAreas/{areaId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /emailOtpChallenges/{challengeId} {
+      allow read, write: if false;
+    }
+
+    match /emailOtpRateLimits/{rateLimitId} {
+      allow read, write: if false;
+    }
+
+    match /adminNotifications/{notificationId} {
+      function isCustomerActivityCreate() {
+        return signedIn()
+          && customerNotDeleted(request.auth.uid)
+          && request.resource.data.customerId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.readBy == []
+          && (
+            (
+              request.resource.data.type == 'customer_signup'
+              && notificationId == 'signup_' + request.auth.uid
+              && request.resource.data.keys().hasAll([
+                'type', 'customerId', 'createdAt', 'readBy'
+              ])
+              && request.resource.data.keys().hasOnly([
+                'type', 'customerId', 'createdAt', 'readBy'
+              ])
+              && request.auth.token.email_verified == true
+              && !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+              && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.email
+                == request.auth.token.email
+            )
+            || (
+              request.resource.data.type == 'new_order'
+              && request.resource.data.orderDocId is string
+              && notificationId == 'order_' + request.resource.data.orderDocId
+              && request.resource.data.keys().hasAll([
+                'type', 'customerId', 'orderDocId', 'createdAt', 'readBy'
+              ])
+              && request.resource.data.keys().hasOnly([
+                'type', 'customerId', 'orderDocId', 'createdAt', 'readBy'
+              ])
+              && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.customerId
+                == request.auth.uid
+              && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.createdAt
+                == request.time
+            )
+          );
+      }
+
+      allow get, list: if isAdmin();
+      allow create: if isCustomerActivityCreate();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+        && resource.data.readBy is list
+        && request.resource.data.readBy is list
+        && request.resource.data.readBy.hasAll(resource.data.readBy)
+        && request.resource.data.readBy.size() == resource.data.readBy.size() + 1
+        && request.auth.uid in request.resource.data.readBy;
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      function isVerifiedOwner() {
+        return signedIn()
+          && request.auth.uid == uid
+          && request.auth.token.email_verified == true
+          && request.auth.token.email == request.resource.data.email;
+      }
+
+      function validCustomerProfile(data) {
+        return data.keys().hasOnly([
+          'name', 'email', 'phone', 'locality', 'pin', 'houseNo', 'street',
+          'landmark', 'addressLine', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.email is string
+        && data.phone is string
+        && data.phone.matches('^[0-9]{10}$')
+        && data.locality is string
+        && data.locality.size() <= 100
+        && data.pin is string
+        && data.pin.matches('^[0-9]{6}$')
+        && data.houseNo is string
+        && data.houseNo.size() <= 100
+        && data.street is string
+        && data.street.size() <= 200
+        && data.landmark is string
+        && data.landmark.size() <= 150
+        && data.addressLine is string
+        && data.addressLine.size() <= 500;
+      }
+
+      allow get: if isAdmin()
+        || (signedIn() && customerNotDeleted(uid) && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isVerifiedOwner()
+        && customerNotDeleted(uid)
+        && validCustomerProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isVerifiedOwner()
+        && customerNotDeleted(uid)
+        && validCustomerProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /customerAddresses/{addressId} {
+      function validCustomerAddress(data, uid) {
+        return data.keys().hasOnly([
+          'customerId', 'locality', 'pin', 'houseNo', 'street', 'landmark',
+          'addressLine', 'createdAt', 'updatedAt'
+        ])
+        && data.customerId == uid
+        && data.locality is string
+        && data.locality.size() <= 100
+        && data.pin is string
+        && data.pin.matches('^[0-9]{6}$')
+        && data.houseNo is string
+        && data.houseNo.size() <= 100
+        && data.street is string
+        && data.street.size() <= 200
+        && data.landmark is string
+        && data.landmark.size() <= 150
+        && data.addressLine is string
+        && data.addressLine.size() <= 500;
+      }
+
+      allow get: if isAdmin()
+        || (isVerifiedCustomer(request.auth.uid)
+          && addressId == request.auth.uid + '_primary')
+        || (isVerifiedCustomer(request.auth.uid)
+          && resource.data.customerId == request.auth.uid);
+      allow list: if isAdmin()
+        || (isVerifiedCustomer(request.auth.uid)
+          && resource.data.customerId == request.auth.uid);
+      allow create: if isVerifiedCustomer(request.auth.uid)
+        && (addressId == request.auth.uid + '_primary'
+          || addressId == request.auth.uid + '_2'
+          || addressId == request.auth.uid + '_3')
+        && validCustomerAddress(request.resource.data, request.auth.uid)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+      && customerNotDeleted(request.auth.uid)
+      && request.auth.token.email_verified == true
+      && request.resource.data.customerId == request.auth.uid
+      && request.resource.data.keys().hasOnly([
+        'orderId', 'customerId', 'name', 'email', 'phone', 'locality', 'pin', 'addressLine',
+        'paymentMethod', 'paymentStatus', 'status', 'deliveryStatus', 'items',
+        'itemCount', 'total', 'savings', 'createdAt'
+      ])
+      && request.resource.data.email == request.auth.token.email
+      && request.resource.data.status == 'new'
+      && request.resource.data.deliveryStatus == 'pending'
+      && request.resource.data.paymentStatus == 'pending'
+      && request.resource.data.itemCount is int
+      && request.resource.data.total is number
+      && request.resource.data.items is list
+      && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin()
+        || (signedIn()
+          && customerNotDeleted(request.auth.uid)
+          && resource.data.customerId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /customerNotifications/{notificationId} {
+      allow get, list: if isAdmin()
+        || (isVerifiedCustomer(request.auth.uid)
+          && resource.data.customerId == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'customerId', 'type', 'orderId', 'message', 'createdAt', 'read'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'customerId', 'type', 'orderId', 'message', 'createdAt', 'read'
+        ])
+        && request.resource.data.customerId is string
+        && request.resource.data.type == 'order_cancelled'
+        && request.resource.data.orderId is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.read == false;
+      allow update: if isVerifiedCustomer(resource.data.customerId)
+        && resource.data.read == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+  }
+}

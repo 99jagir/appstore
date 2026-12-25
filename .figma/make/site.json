@@ -1,0 +1,10 @@
+{
+  "description": "A mobile-friendly 99 store for browsing groceries, kitchenware, gifts, pooja, stationery, and décor, with easy search, navigation, and shopping tools.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

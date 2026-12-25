@@ -1,0 +1,25 @@
+{
+  "name": "jagir-otp-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "figma-make-app": "file:..",
+    "firebase-admin": "^13.10.0",
+    "nodemailer": "^10.6.7"
+  },
+  "overrides": {
+    "@firebase/database-types": "1.0.22",
+    "@firebase/util": "1.15.3",
+    "uuid": "^11.1.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

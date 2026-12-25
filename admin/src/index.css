@@ -1,0 +1,103 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap");
+@import "tailwindcss";
+@source "../../src/components/OrderInvoice.tsx";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Outfit", serif;
+  --color-indigo-50: #f4f7fb;
+  --color-indigo-100: #e8eef6;
+  --color-indigo-200: #d4deeb;
+  --color-indigo-300: #afc1d6;
+  --color-indigo-400: #7f99b7;
+  --color-indigo-500: #4f6f91;
+  --color-indigo-600: #243b53;
+  --color-indigo-700: #1b3048;
+  --color-indigo-800: #14263a;
+  --color-indigo-900: #102131;
+  --color-indigo-950: #0b1a29;
+  --color-amber-50: #fff5ed;
+  --color-amber-100: #fff1e6;
+  --color-amber-200: #ffb889;
+  --color-amber-600: #e66a14;
+  --color-amber-700: #c9560a;
+  --color-amber-800: #9c3f08;
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #243b53;
+  background: #f6f5f1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 360px;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Outfit", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+body {
+  background: #f3fafa;
+}
+
+@layer base {
+  button {
+    cursor: pointer;
+  }
+}
+
+.admin-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd4df;
+}
+
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea {
+  border-radius: 10px;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.admin-shell input:focus,
+.admin-shell select:focus,
+.admin-shell textarea:focus {
+  border-color: #4f6f91;
+  box-shadow: 0 0 0 3px rgba(79, 111, 145, 0.12);
+  outline: none;
+}
+
+.admin-shell [class*="rounded-2xl"][class*="border"] {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 33, 49, 0.035);
+}
+
+.admin-shell [class*="rounded-xl"][class*="border"] {
+  border-radius: 10px;
+}
+
+.admin-shell button[class*="px-"][class*="py-"] {
+  min-height: 34px;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  line-height: 1.15;
+}
+
+.admin-shell button[class*="text-xs"] {
+  font-size: 0.75rem;
+}
