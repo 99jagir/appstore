@@ -508,10 +508,10 @@ export function ContentManagement({ content, banners, bundles, products }: Props
       )}
 
       {bannerForm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-3 sm:p-4">
           <form
             onSubmit={saveBanner}
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+            className="admin-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
           >
             <h2 className="text-lg font-bold text-slate-900">
               {editingBanner ? "Edit banner" : "Add a banner"}
@@ -549,7 +549,7 @@ export function ContentManagement({ content, banners, bundles, products }: Props
                 className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
               />
             </label>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <NumberField
                 label="Display order"
                 value={bannerForm.sortOrder ?? 0}
@@ -586,10 +586,10 @@ export function ContentManagement({ content, banners, bundles, products }: Props
       )}
 
       {bundleForm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-3 sm:p-4">
           <form
             onSubmit={saveBundle}
-            className="admin-scrollbar max-h-[90vh] w-full max-w-xl overflow-auto rounded-2xl bg-white p-6 shadow-2xl"
+            className="admin-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
           >
             <h2 className="text-lg font-bold text-slate-900">
               {editingBundle ? "Edit bundle" : "Create bundle"}
@@ -647,7 +647,7 @@ export function ContentManagement({ content, banners, bundles, products }: Props
                   </label>
                 ))}
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <NumberField
                 label="Bundle price (₹)"
                 value={bundleForm.price ?? content.bundlePrice}

@@ -373,7 +373,7 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
         </div>
       </div>
       {deleteTarget && (
-        <div className="fixed inset-x-4 top-5 z-50 mx-auto max-w-sm rounded-2xl border border-rose-100 bg-white p-4 shadow-xl">
+        <div className="fixed inset-x-4 top-5 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-rose-100 bg-white p-4 shadow-xl">
           <div
             role="alertdialog"
             aria-labelledby="delete-customer-confirmation-title"

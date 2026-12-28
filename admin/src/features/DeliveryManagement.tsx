@@ -216,8 +216,11 @@ export function DeliveryManagement({ orders, serviceAreas }: Props) {
       </section>
 
       {form && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4">
-          <form onSubmit={saveArea} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-3 sm:p-4">
+          <form
+            onSubmit={saveArea}
+            className="admin-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
+          >
             <h2 className="text-lg font-bold text-slate-900">
               {editingArea ? "Edit delivery area" : "Add delivery area"}
             </h2>

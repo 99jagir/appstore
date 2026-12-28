@@ -344,10 +344,10 @@ export function ProductManagement({ products, categories }: Props) {
       </section>
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 sm:p-4">
           <form
             onSubmit={saveProduct}
-            className="admin-scrollbar max-h-[92vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+            className="admin-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

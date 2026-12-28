@@ -238,10 +238,10 @@ export function CategoryManagement({ categories, products }: Props) {
       </section>
 
       {form && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-3 sm:p-4">
           <form
             onSubmit={saveCategory}
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+            className="admin-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -269,7 +269,7 @@ export function CategoryManagement({ categories, products }: Props) {
                 className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
               />
             </label>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-slate-600">
                 Icon
                 <select

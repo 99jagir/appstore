@@ -146,8 +146,13 @@ export function OrderManagement({ orders }: Props) {
           {orders.length} total
         </span>
       </div>
-      <div className="overflow-hidden">
-        <table className="w-full table-fixed text-left text-[11px]">
+      <div
+        className="admin-scrollbar overflow-x-auto rounded-lg"
+        role="region"
+        aria-label="Scrollable orders table"
+        tabIndex={0}
+      >
+        <table className="w-full min-w-[980px] table-fixed text-left text-[11px]">
           <colgroup>
             <col className="w-[10%]" />
             <col className="w-[15%]" />
