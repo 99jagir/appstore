@@ -122,7 +122,7 @@ export function BrowseCollectionPage() {
       <div className="inner-topbar">
         <button className="back-button" onClick={() => goHome()}>
           <Icon name="back" size={16} />
-          <span>Back to main</span>
+          <span>Back</span>
         </button>
 
         {activePage.type === "price" && (
