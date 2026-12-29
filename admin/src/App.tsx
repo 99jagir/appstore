@@ -56,6 +56,7 @@ export default function AdminApp() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notificationActionError, setNotificationActionError] = useState("");
   const notificationAnchorRef = useRef<HTMLDivElement>(null);
+  const notificationPanelRef = useRef<HTMLElement>(null);
   const data = useAdminData(Boolean(user && isAuthorized));
   const notifications = [...data.notifications].sort(
     (left, right) => (right.createdAt?.toMillis() ?? 0) - (left.createdAt?.toMillis() ?? 0),
@@ -68,7 +69,11 @@ export default function AdminApp() {
     if (!isNotificationsOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !notificationAnchorRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !notificationAnchorRef.current?.contains(event.target) &&
+        !notificationPanelRef.current?.contains(event.target)
+      ) {
         setIsNotificationsOpen(false);
       }
     };
@@ -376,8 +381,8 @@ export default function AdminApp() {
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div ref={notificationAnchorRef} className="relative z-50">
+          <div className="relative z-50 ml-auto flex items-center gap-2">
+            <div ref={notificationAnchorRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -410,6 +415,7 @@ export default function AdminApp() {
               </button>
               {isNotificationsOpen && (
                 <section
+                  ref={notificationPanelRef}
                   aria-label="Notifications"
                   className="absolute right-0 top-full z-[60] mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#b9dcde] bg-white shadow-[0_18px_48px_rgba(3,68,74,0.24)] ring-1 ring-[#03444a]/10"
                 >

@@ -307,6 +307,9 @@ app.post(
     if (intent === "signup" && (await hasCustomerProfile(email))) {
       throw apiError(409, "An account with this email already exists. Please sign in.");
     }
+    if (intent === "signin" && !(await hasCustomerProfile(email))) {
+      throw apiError(404, "This email is not registered. Please register first.");
+    }
 
     const now = Date.now();
     await reserveIpSend(request.ip, now);

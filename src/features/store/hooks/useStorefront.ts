@@ -1204,7 +1204,7 @@ export function useStorefront() {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "The verification email could not be sent.";
-      if (target === "account") {
+      if (target === "account" || target === "signin") {
         setOtpFlow(null);
         setCustomerError(message);
       } else {
