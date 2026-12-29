@@ -18,6 +18,7 @@ const iconOptions: IconName[] = [
   "book",
   "heart",
   "party",
+  "electronics",
 ];
 const toneOptions = ["sage", "organic", "terracotta", "rose", "saffron", "blue", "lilac", "mint"];
 const priceOptions: Product["price"][] = [199, 99, 79, 49];

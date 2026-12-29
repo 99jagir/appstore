@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { deleteDoc, doc, setDoc } from "firebase/firestore";
-import type { IconName, Product, StoreCategory } from "../../../src/types/store";
+import { CategoryIcon, categoryIconPresets } from "../../../src/components/ui/CategoryIcon";
+import type { Product, StoreCategory } from "../../../src/types/store";
 import { firebaseDb } from "../lib/firebase";
 
 type Props = {
@@ -8,16 +9,6 @@ type Props = {
   products: Product[];
 };
 
-const categoryIcons: IconName[] = [
-  "leaf",
-  "sprout",
-  "utensils",
-  "gift",
-  "flame",
-  "book",
-  "heart",
-  "party",
-];
 const categoryTones = ["sage", "organic", "terracotta", "rose", "saffron", "blue", "lilac", "mint"];
 
 type CategoryForm = Omit<StoreCategory, "id">;
@@ -190,9 +181,9 @@ export function CategoryManagement({ categories, products }: Props) {
                     className="mt-1"
                   />
                   <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-lg text-indigo-600`}
+                    className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-50 to-slate-100"
                   >
-                    {category.icon.slice(0, 1).toUpperCase()}
+                    <CategoryIcon icon={category.icon} size={27} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <strong className="block truncate text-sm font-bold text-slate-800">
@@ -269,19 +260,30 @@ export function CategoryManagement({ categories, products }: Props) {
                 className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
               />
             </label>
+            <fieldset className="mt-4">
+              <legend className="text-xs font-semibold text-slate-600">3D category icon</legend>
+              <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {categoryIconPresets.map(({ icon, label }) => (
+                  <button
+                    key={icon}
+                    type="button"
+                    aria-pressed={form.icon === icon}
+                    onClick={() => setForm({ ...form, icon })}
+                    className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 text-center transition ${
+                      form.icon === icon
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-100"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-white to-slate-100 shadow-[0_3px_8px_rgba(15,23,42,0.12)]">
+                      <CategoryIcon icon={icon} size={25} />
+                    </span>
+                    <span className="text-[9px] font-semibold leading-tight">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-slate-600">
-                Icon
-                <select
-                  value={form.icon}
-                  onChange={(event) => setForm({ ...form, icon: event.target.value as IconName })}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
-                >
-                  {categoryIcons.map((icon) => (
-                    <option key={icon}>{icon}</option>
-                  ))}
-                </select>
-              </label>
               <label className="text-xs font-semibold text-slate-600">
                 Color theme
                 <select

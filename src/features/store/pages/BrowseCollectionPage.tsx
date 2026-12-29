@@ -1,4 +1,5 @@
 import { Icon } from "../../../components/ui/Icon";
+import { CategoryIcon } from "../../../components/ui/CategoryIcon";
 import { BundleCard } from "../components/BundleCard";
 import { ProductCard } from "../components/ProductCard";
 import { useStorefrontContext } from "../context/StorefrontContext";
@@ -215,7 +216,7 @@ export function BrowseCollectionPage() {
                   className={`sidenav-item ${activePage.category === category.name ? "active" : ""}`}
                 >
                   <span className={`sidenav-icon tone-${category.tone}`}>
-                    <Icon name={category.icon} size={19} />
+                    <CategoryIcon icon={category.icon} size={21} />
                   </span>
                   <span>{category.name}</span>
                 </button>
@@ -278,7 +279,7 @@ export function BrowseCollectionPage() {
                   className={`sidenav-item ${activePage.category === category.name ? "active" : ""}`}
                 >
                   <span className={`sidenav-icon tone-${category.tone}`}>
-                    <Icon name={category.icon} size={19} />
+                    <CategoryIcon icon={category.icon} size={21} />
                   </span>
                   <span>{category.name}</span>
                 </button>

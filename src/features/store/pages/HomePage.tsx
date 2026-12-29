@@ -1,4 +1,5 @@
 import { Icon } from "../../../components/ui/Icon";
+import { CategoryIcon } from "../../../components/ui/CategoryIcon";
 import { ProductCard } from "../components/ProductCard";
 import { useStorefrontContext } from "../context/StorefrontContext";
 
@@ -257,7 +258,7 @@ export function HomePage() {
                 className="category-card"
               >
                 <span className={`category-icon tone-${category.tone}`}>
-                  <Icon name={category.icon} size={27} />
+                  <CategoryIcon icon={category.icon} size={34} />
                 </span>
                 <span>{category.name}</span>
               </button>

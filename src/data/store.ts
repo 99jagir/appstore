@@ -17,6 +17,7 @@ export const categories: StoreCategory[] = [
   { name: "Stationery", icon: "book" as IconName, tone: "blue" },
   { name: "Fancy Items", icon: "heart" as IconName, tone: "lilac" },
   { name: "Decorations", icon: "party" as IconName, tone: "mint" },
+  { name: "Electronics", icon: "electronics" as IconName, tone: "blue" },
 ];
 
 export const products: Product[] = [

@@ -19,6 +19,7 @@ export type IconName =
   | "book"
   | "heart"
   | "party"
+  | "electronics"
   | "whatsapp"
   | "sprout"
   | "back"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Timestamp } from "firebase/firestore";
 import { Icon } from "../../../components/ui/Icon";
+import { CategoryIcon } from "../../../components/ui/CategoryIcon";
 import { OrderInvoice } from "../../../components/OrderInvoice";
 import { capitalizeWords } from "../../../lib/textFormatting";
 import {
@@ -715,7 +716,7 @@ export function StorefrontLayout() {
                       <span
                         className={`grid size-11 shrink-0 place-items-center rounded-xl tone-${category.tone}`}
                       >
-                        <Icon name={category.icon} size={21} />
+                        <CategoryIcon icon={category.icon} size={26} />
                       </span>
                       <span>{category.name}</span>
                     </button>

@@ -72,6 +72,7 @@ const availableIcons = new Set<string>([
   "book",
   "heart",
   "party",
+  "electronics",
   "whatsapp",
   "sprout",
   "back",
