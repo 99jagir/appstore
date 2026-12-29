@@ -121,7 +121,7 @@
     display: grid;
     grid-auto-columns: 90px;
     grid-auto-flow: column;
-    gap: 9px;
+    gap: 0;
     overflow-x: auto;
     margin-inline: -16px;
     padding: 6px 16px 10px;
@@ -653,15 +653,14 @@
 
   .category-icon {
     display: grid;
-    width: 72px;
-    height: 76px;
+    width: 62px;
+    height: 62px;
     place-items: center;
-    border: 1px solid rgba(3, 68, 74, 0.1);
-    border-radius: 22px;
+    border: none;
+    border-radius: 16px;
     transition:
       transform 0.2s ease,
-      box-shadow 0.2s ease,
-      border-color 0.2s ease;
+      box-shadow 0.2s ease;
   }
 
   .category-card:hover .category-icon {
@@ -670,7 +669,6 @@
   }
 
   .category-card.active .category-icon {
-    border: 2.5px solid #e66a14;
     transform: translateY(-2px);
     box-shadow:
       0 0 0 3px rgba(230, 106, 20, 0.18),
@@ -713,6 +711,30 @@
   .tone-mint {
     background: #7dc9cc;
     color: #03444a;
+  }
+  .category-icon.tone-sage {
+    background: #d8f0f1;
+  }
+  .category-icon.tone-organic {
+    background: #def7f5;
+  }
+  .category-icon.tone-terracotta {
+    background: #fff0e6;
+  }
+  .category-icon.tone-rose {
+    background: #ffe9dc;
+  }
+  .category-icon.tone-saffron {
+    background: #fff0e3;
+  }
+  .category-icon.tone-blue {
+    background: #e4f3f5;
+  }
+  .category-icon.tone-lilac {
+    background: #e2f3f3;
+  }
+  .category-icon.tone-mint {
+    background: #dcf1f0;
   }
 
   .product-card {
@@ -2460,11 +2482,6 @@
 
   .bundle-list {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .category-icon {
-    width: 84px;
-    height: 88px;
   }
 
   .product-art {

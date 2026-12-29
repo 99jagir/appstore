@@ -258,7 +258,7 @@ export function HomePage() {
                 className="category-card"
               >
                 <span className={`category-icon tone-${category.tone}`}>
-                  <CategoryIcon icon={category.icon} size={34} />
+                  <CategoryIcon icon={category.icon} size={30} />
                 </span>
                 <span>{category.name}</span>
               </button>
