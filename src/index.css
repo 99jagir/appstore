@@ -1398,11 +1398,11 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 1px solid #9ad3da;
+    /* border: 1px solid #9ad3da; */
     border-radius: 999px;
-    background: white;
+    background: #03444a;
     padding: 8px 14px 8px 11px;
-    color: #03444a;
+    color: #fff;
     font-size: 12px;
     font-weight: 800;
     box-shadow: 0 4px 12px rgba(3, 68, 74, 0.08);
