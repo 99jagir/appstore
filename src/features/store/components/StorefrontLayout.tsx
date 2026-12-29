@@ -130,6 +130,8 @@ export function StorefrontLayout() {
     setOtpError,
     otpTimer,
     setOtpTimer,
+    isSigningInWithGoogle,
+    isGoogleLinkingPending,
     verifiedEmail,
     isSendingOtp,
     isVerifyingOtp,
@@ -171,6 +173,8 @@ export function StorefrontLayout() {
     openProductPage,
     openCheckoutPage,
     startOtpVerification,
+    signInWithGoogle,
+    cancelOtpVerification,
     resendOtp,
     handleCustomerSignOut,
     finalizeOrderPlacement,
@@ -1509,6 +1513,41 @@ export function StorefrontLayout() {
                       </button>
                     )}
                   </form>
+                  {accountMode === "signin" && !isEditingCustomer && (
+                    <div className="mt-4 space-y-3">
+                      <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#88a5a7]">
+                        <span className="h-px flex-1 bg-[#e2eeee]" />
+                        or continue with
+                        <span className="h-px flex-1 bg-[#e2eeee]" />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void signInWithGoogle()}
+                        disabled={isSigningInWithGoogle}
+                        className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#b9dcde] bg-white px-4 text-xs font-extrabold text-[#03444a] transition hover:border-[#9ad3da] hover:bg-[#f4fbfb] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <span className="text-lg font-extrabold text-[#4285f4]">
+                          G
+                        </span>
+                        {isSigningInWithGoogle
+                          ? "Connecting to Google…"
+                          : "Continue with Google"}
+                      </button>
+                      <p className="text-center text-[11px] text-[#668789]">
+                        Don’t have an account?{" "}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountMode("signup");
+                            setCustomerError("");
+                          }}
+                          className="font-extrabold text-[#007f83] underline"
+                        >
+                          Sign up
+                        </button>
+                      </p>
+                    </div>
+                  )}
                   {!isEditingCustomer && (
                     <div className="mt-4 flex min-w-0 items-center gap-2 border-t border-[#e2eeee] pt-4">
                       <p className="min-w-0 flex-1 truncate text-[11px] text-[#668789]">
@@ -2157,7 +2196,7 @@ export function StorefrontLayout() {
       {otpFlow && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-[#03444a]/55 p-4 backdrop-blur-[3px]"
-          onMouseDown={() => setOtpFlow(null)}
+          onMouseDown={cancelOtpVerification}
         >
           <form
             className="otp-modal"
@@ -2174,21 +2213,25 @@ export function StorefrontLayout() {
                 </span>
                 <div>
                   <span className="eyebrow">
-                    {otpFlow === "address"
-                      ? "New address confirmation"
-                      : "Account verification"}
+                    {isGoogleLinkingPending
+                      ? "Google account linking"
+                      : otpFlow === "address"
+                        ? "New address confirmation"
+                        : "Account verification"}
                   </span>
                   <h2
                     id="otp-modal-title"
                     className="font-display text-xl text-[#03444a]"
                   >
-                    Verify Email Code
+                    {isGoogleLinkingPending
+                      ? "Connect Google Account"
+                      : "Verify Email Code"}
                   </h2>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setOtpFlow(null)}
+                onClick={cancelOtpVerification}
                 className="grid size-8 shrink-0 place-items-center rounded-full border border-[#b9dcde] text-[#416c6f] transition hover:bg-[#eff9f9]"
                 aria-label="Close OTP popup"
               >
@@ -2197,17 +2240,16 @@ export function StorefrontLayout() {
             </div>
 
             <p className="mt-3 text-xs leading-relaxed text-[#52777a]">
-              We’ve sent a six-digit verification code to{" "}
+              {isGoogleLinkingPending
+                ? "To securely connect Google to your existing customer account, enter the verification code sent to "
+                : "We’ve sent a six-digit verification code to "}
               <strong className="text-[#03444a]">
                 {otpEmail || accountForm.email}
               </strong>
               .{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setOtpFlow(null);
-                  setOtpError("");
-                }}
+                onClick={cancelOtpVerification}
                 className="font-extrabold text-[#007f83] underline"
               >
                 Edit email
@@ -2312,7 +2354,9 @@ export function StorefrontLayout() {
                     ? "Verify & Save Account"
                     : otpFlow === "address"
                       ? "Confirm New Address"
-                      : "Sign in"}
+                      : isGoogleLinkingPending
+                        ? "Verify & Connect Google"
+                        : "Sign in"}
               </span>
               <Icon name="check" size={17} strokeWidth={2.3} />
             </button>

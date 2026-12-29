@@ -2479,17 +2479,23 @@
   }
 
   .bundle-offer {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
     padding: 22px 26px;
   }
 
   .bundle-visual {
-    grid-column: 1;
+    grid-column: auto;
   }
 
   .bundle-copy h2 {
     font-size: 24px;
+  }
+
+  .bundle-offer > button {
+    justify-self: auto;
+    align-self: end;
   }
 
   .bundle-list {

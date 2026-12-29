@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { onAuthStateChanged, signInWithCustomToken, signOut } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
+import {
+  deleteUser,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
+  linkWithCredential,
+  onAuthStateChanged,
+  signInWithCustomToken,
+  signInWithPopup,
+  signOut,
+  type OAuthCredential,
+} from "firebase/auth";
 import {
   Timestamp,
   collection,
@@ -223,8 +234,7 @@ function parseCustomerOrder(document: StoreDocument): CustomerOrderHistoryItem {
     paymentMethod: typeof data.paymentMethod === "string" ? data.paymentMethod : "unknown",
     paymentStatus: typeof data.paymentStatus === "string" ? data.paymentStatus : "unknown",
     total: data.total,
-    savings:
-      typeof data.savings === "number" && Number.isFinite(data.savings) ? data.savings : 0,
+    savings: typeof data.savings === "number" && Number.isFinite(data.savings) ? data.savings : 0,
     status: typeof data.status === "string" ? data.status : "unknown",
     deliveryStatus: typeof data.deliveryStatus === "string" ? data.deliveryStatus : "unknown",
     items,
@@ -400,6 +410,10 @@ export function useStorefront() {
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [otpError, setOtpError] = useState("");
   const [otpTimer, setOtpTimer] = useState(0);
+  const [isSigningInWithGoogle, setIsSigningInWithGoogle] = useState(false);
+  const [pendingGoogleCredential, setPendingGoogleCredential] = useState<OAuthCredential | null>(
+    null,
+  );
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
@@ -632,8 +646,7 @@ export function useStorefront() {
             };
           });
           parsed.sort(
-            (left, right) =>
-              getOrderTimestamp(right.createdAt) - getOrderTimestamp(left.createdAt),
+            (left, right) => getOrderTimestamp(right.createdAt) - getOrderTimestamp(left.createdAt),
           );
           setCustomerNotifications(parsed);
           setCustomerNotificationsError("");
@@ -1164,7 +1177,9 @@ export function useStorefront() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const startOtpVerification = async (target: "account" | "signin" | "address") => {
+  const startOtpVerification = async (
+    target: "account" | "signin" | "address",
+  ): Promise<boolean> => {
     const email = (target === "address" ? verifiedEmail || accountForm.email : accountForm.email)
       .trim()
       .toLowerCase();
@@ -1173,12 +1188,12 @@ export function useStorefront() {
       setOtpFlow(target);
       setOtpError(`Did you mean ${emailSuggestion}? Check and correct the email address.`);
       setAccountForm((current) => ({ ...current, email }));
-      return;
+      return false;
     }
     if (!isValidEmailAddress(email)) {
       setOtpFlow(target);
       setOtpError("Enter a valid email address before requesting a verification code.");
-      return;
+      return false;
     }
     setOtpFlow(target);
     setOtpEmail(email);
@@ -1195,6 +1210,7 @@ export function useStorefront() {
       }
       setOtpTimer(60);
       window.requestAnimationFrame(() => otpInputRefs.current[0]?.focus());
+      return true;
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "The verification email could not be sent.";
@@ -1204,9 +1220,101 @@ export function useStorefront() {
       } else {
         setOtpError(message);
       }
+      return false;
     } finally {
       setIsSendingOtp(false);
     }
+  };
+
+  const signInWithGoogle = async () => {
+    if (!firebaseAuth || !firebaseDb) {
+      setCustomerError("Google sign-in is not configured. Please try again later.");
+      return;
+    }
+
+    setIsSigningInWithGoogle(true);
+    setCustomerError("");
+    try {
+      const result = await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
+      let profileSnapshot;
+      try {
+        profileSnapshot = await getDoc(doc(firebaseDb, "users", result.user.uid));
+      } catch (error) {
+        await signOut(firebaseAuth);
+        throw error;
+      }
+
+      if (!profileSnapshot.exists()) {
+        if (getAdditionalUserInfo(result)?.isNewUser) {
+          await deleteUser(result.user);
+        } else {
+          await signOut(firebaseAuth);
+        }
+        throw new Error(
+          "No existing customer account was found for this Google account. Please register first.",
+        );
+      }
+
+      const profile = profileSnapshot.data();
+      if (typeof profile.locality === "string" && typeof profile.pin === "string") {
+        syncCustomerLocation(profile.locality, profile.pin);
+      }
+      setAccountForm((current) => ({
+        ...current,
+        name: typeof profile.name === "string" ? profile.name : current.name,
+        email:
+          typeof profile.email === "string" ? profile.email : (result.user.email ?? current.email),
+        phone: typeof profile.phone === "string" ? profile.phone : current.phone,
+        locality: typeof profile.locality === "string" ? profile.locality : current.locality,
+        houseNo: typeof profile.houseNo === "string" ? profile.houseNo : current.houseNo,
+        street: typeof profile.street === "string" ? profile.street : current.street,
+        landmark: typeof profile.landmark === "string" ? profile.landmark : current.landmark,
+      }));
+      setCustomerId(result.user.uid);
+      setVerifiedEmail(result.user.email ?? "");
+      setAccountCreated(true);
+      setCustomerError("");
+    } catch (error) {
+      if (
+        error instanceof FirebaseError &&
+        error.code === "auth/account-exists-with-different-credential"
+      ) {
+        const googleCredential = GoogleAuthProvider.credentialFromError(error);
+        const email = error.customData?.email;
+        if (googleCredential && typeof email === "string") {
+          setAccountForm((current) => ({ ...current, email }));
+          const codeSent = await startOtpVerification("signin");
+          if (codeSent) setPendingGoogleCredential(googleCredential);
+          return;
+        }
+        setCustomerError(
+          "This Google account is already registered. Sign in with your email code.",
+        );
+        return;
+      }
+
+      const message =
+        error instanceof FirebaseError && error.code === "auth/operation-not-allowed"
+          ? "Google sign-in is not enabled for this Firebase project. Enable Google in Firebase Authentication."
+          : error instanceof FirebaseError && error.code === "auth/unauthorized-domain"
+            ? "This site domain is not authorized for Google sign-in. Add it to Firebase Authentication's authorized domains."
+            : error instanceof FirebaseError && error.code === "auth/popup-closed-by-user"
+              ? "Google sign-in was canceled."
+              : error instanceof FirebaseError && error.code === "auth/popup-blocked"
+                ? "Your browser blocked the Google sign-in popup. Allow popups and try again."
+                : error instanceof Error
+                  ? error.message
+                  : "Could not sign in with Google.";
+      setCustomerError(message);
+    } finally {
+      setIsSigningInWithGoogle(false);
+    }
+  };
+
+  const cancelOtpVerification = () => {
+    setOtpFlow(null);
+    setOtpError("");
+    setPendingGoogleCredential(null);
   };
 
   const resendOtp = () => {
@@ -1362,9 +1470,7 @@ export function useStorefront() {
         authenticatedCustomer.uid !== customerId ||
         !accountCreated
       ) {
-        setOrderError(
-          "Please sign in or register before placing an order.",
-        );
+        setOrderError("Please sign in or register before placing an order.");
         setCustomerError("Please sign in or register before placing an order.");
         setActivePanel("account");
         return;
@@ -1633,13 +1739,26 @@ export function useStorefront() {
           profileSnapshot = await getDoc(doc(firebaseDb, "users", credential.user.uid));
         } catch (error) {
           await signOut(firebaseAuth);
+          setPendingGoogleCredential(null);
           throw error;
         }
         if (!profileSnapshot.exists()) {
           await signOut(firebaseAuth);
+          setPendingGoogleCredential(null);
           throw new Error(
             "No existing customer account was found for this email. Create an account first.",
           );
+        }
+        let googleLinkError = "";
+        if (pendingGoogleCredential) {
+          try {
+            await linkWithCredential(credential.user, pendingGoogleCredential);
+          } catch (error) {
+            const details = error instanceof Error ? ` Details: ${error.message}` : "";
+            googleLinkError = `Email sign-in succeeded, but Google could not be linked. Continue signing in with your email code.${details}`;
+          } finally {
+            setPendingGoogleCredential(null);
+          }
         }
         const profile = profileSnapshot.data();
         if (typeof profile.locality === "string" && typeof profile.pin === "string") {
@@ -1658,7 +1777,7 @@ export function useStorefront() {
         setCustomerId(credential.user.uid);
         setVerifiedEmail(otpEmail);
         setAccountCreated(true);
-        setCustomerError("");
+        setCustomerError(googleLinkError);
         setOtpFlow(null);
         return;
       }
@@ -1827,6 +1946,8 @@ export function useStorefront() {
     setOtpError,
     otpTimer,
     setOtpTimer,
+    isSigningInWithGoogle,
+    isGoogleLinkingPending: pendingGoogleCredential !== null,
     verifiedEmail,
     isSendingOtp,
     isVerifyingOtp,
@@ -1869,6 +1990,8 @@ export function useStorefront() {
     openProductPage,
     openCheckoutPage,
     startOtpVerification,
+    signInWithGoogle,
+    cancelOtpVerification,
     resendOtp,
     finalizeOrderPlacement,
     handleAddressStepSubmit,
