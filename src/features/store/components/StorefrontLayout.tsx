@@ -49,7 +49,10 @@ function getTrackingStatus(status: string, deliveryStatus: string) {
 export function StorefrontLayout() {
   const [isSignOutConfirmationOpen, setIsSignOutConfirmationOpen] =
     useState(false);
+  const [isExitConfirmationOpen, setIsExitConfirmationOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const exitConfirmationOpenRef = useRef(false);
+  const exitApprovedRef = useRef(false);
   const [isWhatsAppOrderReviewOpen, setIsWhatsAppOrderReviewOpen] =
     useState(false);
   const [isCustomerNotificationsOpen, setIsCustomerNotificationsOpen] =
@@ -270,6 +273,41 @@ export function StorefrontLayout() {
   const unreadCustomerNotificationCount = customerNotifications.filter(
     (notification) => !notification.read,
   ).length;
+  const isStoreHome = activePage.type === "home";
+
+  useEffect(() => {
+    if (!isStoreHome) return;
+
+    const pushExitGuard = () => {
+      if (window.history.state?.storefrontExitGuard) return;
+      window.history.pushState({ storefrontExitGuard: true }, "", window.location.href);
+    };
+    const handlePopState = () => {
+      if (exitApprovedRef.current) return;
+      pushExitGuard();
+      if (!exitConfirmationOpenRef.current) {
+        exitConfirmationOpenRef.current = true;
+        setIsExitConfirmationOpen(true);
+      }
+    };
+
+    pushExitGuard();
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [isStoreHome]);
+
+  const cancelExit = () => {
+    exitConfirmationOpenRef.current = false;
+    setIsExitConfirmationOpen(false);
+  };
+
+  const confirmExit = () => {
+    exitApprovedRef.current = true;
+    setIsExitConfirmationOpen(false);
+    window.history.back();
+  };
 
   const confirmSignOut = async () => {
     setIsSigningOut(true);
@@ -514,6 +552,51 @@ export function StorefrontLayout() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {isExitConfirmationOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#03444a]/45 p-4 backdrop-blur-[2px]"
+          onMouseDown={cancelExit}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="exit-confirmation-title"
+            aria-describedby="exit-confirmation-description"
+            className="w-full max-w-sm rounded-2xl border border-[#cbe5e6] bg-white p-5 shadow-[0_16px_48px_rgba(3,68,74,0.25)]"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <h2
+              id="exit-confirmation-title"
+              className="text-base font-extrabold text-[#03444a]"
+            >
+              Leave 99 Jagir?
+            </h2>
+            <p
+              id="exit-confirmation-description"
+              className="mt-2 text-sm leading-relaxed text-[#5f7f81]"
+            >
+              Are you sure you want to leave the store? You’ll stay signed in.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={cancelExit}
+                className="rounded-full border border-[#cbe5e6] px-4 py-2 text-xs font-bold text-[#03444a] transition hover:bg-[#eff9f9]"
+              >
+                Stay
+              </button>
+              <button
+                type="button"
+                onClick={confirmExit}
+                className="rounded-full bg-[#03444a] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#00666a]"
+              >
+                Leave store
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

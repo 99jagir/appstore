@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { deleteDoc, doc, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, setDoc, writeBatch } from "firebase/firestore";
 import { CategoryIcon, categoryIconPresets } from "../../../src/components/ui/CategoryIcon";
 import type { Product, StoreCategory } from "../../../src/types/store";
 import { firebaseDb } from "../lib/firebase";
@@ -35,6 +35,11 @@ export function CategoryManagement({ categories, products }: Props) {
   const [form, setForm] = useState<CategoryForm | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const orderedCategories = [...categories].sort(
+    (left, right) =>
+      (left.sortOrder ?? 0) - (right.sortOrder ?? 0) ||
+      left.name.localeCompare(right.name),
+  );
 
   const openNewCategory = () => {
     setEditing(null);
@@ -63,6 +68,38 @@ export function CategoryManagement({ categories, products }: Props) {
       setEditing(null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The category could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const moveCategory = async (id: string, direction: -1 | 1) => {
+    const db = firebaseDb;
+    const currentIndex = orderedCategories.findIndex(
+      (category) => (category.id ?? categoryId(category.name)) === id,
+    );
+    const nextIndex = currentIndex + direction;
+    if (!db || currentIndex < 0 || nextIndex < 0 || nextIndex >= orderedCategories.length) {
+      return;
+    }
+
+    const reorderedCategories = [...orderedCategories];
+    [reorderedCategories[currentIndex], reorderedCategories[nextIndex]] = [
+      reorderedCategories[nextIndex],
+      reorderedCategories[currentIndex],
+    ];
+
+    setSaving(true);
+    setError("");
+    try {
+      const batch = writeBatch(db);
+      reorderedCategories.forEach((category, sortOrder) => {
+        const categoryDocId = category.id ?? categoryId(category.name);
+        batch.set(doc(db, "categories", categoryDocId), { sortOrder }, { merge: true });
+      });
+      await batch.commit();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The category order could not be saved.");
     } finally {
       setSaving(false);
     }
@@ -135,7 +172,8 @@ export function CategoryManagement({ categories, products }: Props) {
           <div>
             <h2 className="text-lg font-bold text-slate-900">Shop categories</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Categories are published directly to the storefront.
+              Use the arrows to reorder categories; updates appear on the storefront
+              automatically.
             </p>
           </div>
           <div className="flex gap-2">
@@ -155,7 +193,7 @@ export function CategoryManagement({ categories, products }: Props) {
           </div>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {categories.map((category) => {
+          {orderedCategories.map((category, index) => {
             const id = category.id ?? categoryId(category.name);
             const productCount = products.filter(
               (product) => product.category === category.name,
@@ -201,6 +239,27 @@ export function CategoryManagement({ categories, products }: Props) {
                 </div>
                 <div className="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-3">
                   <button
+                    type="button"
+                    onClick={() => void moveCategory(id, -1)}
+                    disabled={saving || index === 0}
+                    aria-label={`Move ${category.name} up`}
+                    title="Move up"
+                    className="grid size-8 place-items-center rounded-lg border border-slate-200 text-sm font-bold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void moveCategory(id, 1)}
+                    disabled={saving || index === orderedCategories.length - 1}
+                    aria-label={`Move ${category.name} down`}
+                    title="Move down"
+                    className="grid size-8 place-items-center rounded-lg border border-slate-200 text-sm font-bold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => {
                       setEditing(category);
                       setForm({ ...emptyCategory, ...category });
@@ -211,6 +270,7 @@ export function CategoryManagement({ categories, products }: Props) {
                     Edit
                   </button>
                   <button
+                    type="button"
                     onClick={() => void removeCategory(category)}
                     className="text-xs font-bold text-rose-600"
                   >

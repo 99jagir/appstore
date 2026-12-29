@@ -741,7 +741,11 @@ export function useStorefront() {
               documents
                 .map(parseCategoryDocument)
                 .filter((category) => category.isActive !== false)
-                .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0)),
+                .sort(
+                  (left, right) =>
+                    (left.sortOrder ?? 0) - (right.sortOrder ?? 0) ||
+                    left.name.localeCompare(right.name),
+                ),
             );
             setCatalogError("");
           } catch (error) {
