@@ -194,11 +194,11 @@ export function HomePage() {
               className={price === "All" ? "active" : ""}
             >
               <span>{price === "All" ? "All" : `₹${price}`}</span>
-              <small>{price === "All" ? "Mix edit" : "Store"}</small>
+              <small>{price === "All" ? "Mix & Match" : "Store"}</small>
             </button>
           ))}
         </div>
-        <p className="mt-3 text-center text-[10px] font-semibold tracking-wide text-[#5f7f81]">
+        <p className="price-tabs-note">
           Shelf-stable groceries and home essentials only
         </p>
       </section>

@@ -130,23 +130,26 @@
 
   .price-tabs {
     display: grid;
-    max-width: 680px;
+    max-width: 720px;
     margin-inline: auto;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
-    border: 1px solid #9ad3da;
-    border-radius: 18px;
-    background: #d9f1f3;
-    padding: 5px;
+    gap: 6px;
+    border: 1px solid #b9dcde;
+    border-radius: 21px;
+    background: linear-gradient(135deg, #f4fbfb, #e3f4f5);
+    padding: 6px;
+    box-shadow: 0 8px 22px rgba(3, 68, 74, 0.08);
   }
 
   .price-tabs button {
     display: flex;
     min-width: 0;
+    min-height: 58px;
     flex-direction: column;
     align-items: center;
-    border-radius: 13px;
-    padding: 8px 2px 7px;
+    justify-content: center;
+    border-radius: 15px;
+    padding: 9px 3px;
     color: #416c6f;
     line-height: 1;
     transition:
@@ -155,25 +158,45 @@
       box-shadow 0.2s ease;
   }
 
+  .price-tabs button:not(.active):hover {
+    background: rgba(255, 255, 255, 0.8);
+    color: #03444a;
+  }
+
   .price-tabs button span {
     font-family: "Outfit", sans-serif;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 800;
     letter-spacing: -0.02em;
   }
 
   .price-tabs button small {
-    margin-top: 4px;
-    font-size: 7.5px;
+    margin-top: 5px;
+    font-size: 8px;
     font-weight: 800;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .price-tabs button.active {
-    background: #03444a;
+    background: linear-gradient(135deg, #03444a, #00666a);
     color: #f4ffff;
-    box-shadow: 0 6px 16px rgba(3, 68, 74, 0.22);
+    box-shadow: 0 6px 16px rgba(3, 68, 74, 0.2);
+  }
+
+  .price-tabs-note {
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+    border: 1px solid #dceef0;
+    border-radius: 999px;
+    background: #f4fbfb;
+    padding: 7px 14px;
+    color: #52777a;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
   }
 
   .category-scroll::-webkit-scrollbar {
@@ -186,8 +209,8 @@
     overflow: hidden;
     max-width: 900px;
     margin-inline: auto;
-    grid-template-columns: 1fr auto;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
     border: 1px solid #ffb889;
     border-radius: 24px;
     background: linear-gradient(135deg, #fff3ea 0%, #ffe0cc 100%);
@@ -210,7 +233,7 @@
     position: relative;
     z-index: 1;
     display: flex;
-    grid-column: 1 / -1;
+    grid-column: 1;
     align-items: center;
     gap: 6px;
   }
@@ -235,6 +258,7 @@
   .bundle-copy {
     position: relative;
     z-index: 1;
+    width: 100%;
   }
 
   .bundle-kicker {
@@ -274,7 +298,8 @@
     position: relative;
     z-index: 1;
     display: flex;
-    align-self: end;
+    justify-self: end;
+    align-self: start;
     align-items: center;
     gap: 5px;
     border-radius: 999px;
@@ -2447,19 +2472,6 @@
     font-size: 11px;
   }
 
-  .price-tabs {
-    gap: 6px;
-  }
-
-  .price-tabs button span {
-    font-size: 16px;
-  }
-
-  .price-tabs button small {
-    font-size: 8px;
-    letter-spacing: 0.12em;
-  }
-
   .category-scroll {
     grid-auto-columns: 108px;
     margin-inline: 0;
@@ -2467,13 +2479,13 @@
   }
 
   .bundle-offer {
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
     padding: 22px 26px;
   }
 
   .bundle-visual {
-    grid-column: auto;
+    grid-column: 1;
   }
 
   .bundle-copy h2 {
