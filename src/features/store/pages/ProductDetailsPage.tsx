@@ -117,7 +117,7 @@ export function ProductDetailsPage() {
           <Icon name="back" size={16} />
           <span>
             {activePage.returnTo.type === "home"
-              ? "Back to main"
+              ? "Back"
               : activePage.returnTo.type === "price"
                 ? `Back to ₹${activePage.returnTo.price} Store`
                 : activePage.returnTo.type === "category"
