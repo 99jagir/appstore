@@ -10,6 +10,7 @@ export function CheckoutPage() {
     setActivePage,
     activePanel,
     setActivePanel,
+    setCustomerError,
     activeBanner,
     setActiveBanner,
     activeProductSlide,
@@ -153,7 +154,7 @@ export function CheckoutPage() {
         )}
         {!placedOrder && checkoutStep === "payment" && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f5f5] px-3 py-1.5 text-[10px] font-extrabold text-[#00787c]">
-            <Icon name="shield" size={13} /> Email verified
+            <Icon name="shield" size={13} /> Account verified
           </span>
         )}
       </div>
@@ -174,22 +175,9 @@ export function CheckoutPage() {
           </div>
           <i className={checkoutStep === "payment" ? "done" : ""} />
           <div
-            className={`checkout-step ${checkoutStep === "payment" ? "done" : ""}`}
-          >
-            <span>
-              {checkoutStep === "payment" ? (
-                <Icon name="check" size={12} strokeWidth={2.6} />
-              ) : (
-                "2"
-              )}
-            </span>
-            <strong>OTP Verify</strong>
-          </div>
-          <i className={checkoutStep === "payment" ? "done" : ""} />
-          <div
             className={`checkout-step ${checkoutStep === "payment" ? "active" : ""}`}
           >
-            <span>3</span>
+            <span>2</span>
             <strong>Payment</strong>
           </div>
         </div>
@@ -466,6 +454,7 @@ export function CheckoutPage() {
                         required
                         type="email"
                         autoComplete="email"
+                        readOnly={accountCreated}
                         value={accountForm.email}
                         onChange={(event) =>
                           setAccountForm({
@@ -726,16 +715,28 @@ export function CheckoutPage() {
               </div>
 
               <button
-                type="submit"
+                type={accountCreated ? "submit" : "button"}
+                onClick={() => {
+                  if (accountCreated) return;
+                  setCustomerError(
+                    "Please sign in or register with your verified customer account before checkout.",
+                  );
+                  setActivePanel("account");
+                }}
                 className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#03444a] px-6 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(3,68,74,0.22)] transition hover:bg-[#00666a]"
               >
                 <Icon name="shield" size={17} />
-                <span> Verify email & Continue to Payment</span>
+                <span>
+                  {accountCreated
+                    ? "Continue to Payment"
+                    : "Sign in or Register to Continue"}
+                </span>
                 <Icon name="arrow" size={16} />
               </button>
               <p className="mt-2.5 text-center text-[10px] font-semibold text-[#668789]">
-                Verify your email address with a one-time code to continue to
-                payment.
+                {accountCreated
+                  ? "Your verified account is ready. No additional email code is needed at checkout."
+                  : "Checkout requires a verified customer account. Sign in or register to continue."}
               </p>
             </div>
           </div>
@@ -752,7 +753,7 @@ export function CheckoutPage() {
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#00787c]">
                       Delivering to · {verifiedEmail || accountForm.email}{" "}
-                      (email verified)
+                      (account verified)
                     </span>
                     <h2 className="mt-0.5 text-sm font-extrabold text-[#03444a]">
                       {capitalizeWords(accountForm.name)}
@@ -784,7 +785,7 @@ export function CheckoutPage() {
             </div>
 
             <div className="checkout-card">
-              <span className="eyebrow">Step 3 · Complete bill payment</span>
+              <span className="eyebrow">Step 2 · Complete bill payment</span>
               <h1 className="font-display mt-0.5 text-xl text-[#03444a] sm:text-2xl">
                 Choose Payment Option
               </h1>

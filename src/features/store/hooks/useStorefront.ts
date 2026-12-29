@@ -394,9 +394,7 @@ export function useStorefront() {
   const [selectedUpiApp, setSelectedUpiApp] = useState<"GPay" | "PhonePe" | "Paytm">("GPay");
   const [upiId, setUpiId] = useState("");
   const [placedOrder, setPlacedOrder] = useState<PlacedOrderSummary | null>(null);
-  const [otpFlow, setOtpFlow] = useState<"account" | "signin" | "checkout" | "address" | null>(
-    null,
-  );
+  const [otpFlow, setOtpFlow] = useState<"account" | "signin" | "address" | null>(null);
   const [otpEmail, setOtpEmail] = useState("");
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [otpError, setOtpError] = useState("");
@@ -1165,7 +1163,7 @@ export function useStorefront() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const startOtpVerification = async (target: "account" | "signin" | "checkout" | "address") => {
+  const startOtpVerification = async (target: "account" | "signin" | "address") => {
     const email = (target === "address" ? verifiedEmail || accountForm.email : accountForm.email)
       .trim()
       .toLowerCase();
@@ -1189,12 +1187,7 @@ export function useStorefront() {
     setCustomerError("");
     setIsSendingOtp(true);
     try {
-      const intent =
-        target === "signin" || target === "address"
-          ? "signin"
-          : target === "checkout"
-            ? "checkout"
-            : "signup";
+      const intent = target === "signin" || target === "address" ? "signin" : "signup";
       const result = await postOtpApi("send", { email, intent });
       if (result.sent !== true) {
         throw new Error("The email verification API did not confirm delivery.");
@@ -1361,19 +1354,26 @@ export function useStorefront() {
     });
     setOrderError("");
     if (firebaseDb) {
-      const authenticatedCustomerId = firebaseAuth?.currentUser?.uid;
-      if (!authenticatedCustomerId) {
+      const authenticatedCustomer = firebaseAuth?.currentUser;
+      if (
+        !authenticatedCustomer ||
+        !customerId ||
+        authenticatedCustomer.uid !== customerId ||
+        !accountCreated
+      ) {
         setOrderError(
-          "Verify your email and create your customer account before placing an order.",
+          "Please sign in or register before placing an order.",
         );
+        setCustomerError("Please sign in or register before placing an order.");
+        setActivePanel("account");
         return;
       }
       try {
         await saveStoreOrder(firebaseDb, {
           orderId: orderCode,
-          customerId: authenticatedCustomerId,
+          customerId: authenticatedCustomer.uid,
           name: customerName,
-          email: accountForm.email,
+          email: authenticatedCustomer.email ?? accountForm.email,
           phone: accountForm.phone,
           locality: area.name,
           pin: area.pin,
@@ -1417,8 +1417,23 @@ export function useStorefront() {
   const handleAddressStepSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (cartCount === 0) return;
+    const authenticatedCustomer = firebaseAuth?.currentUser;
+    if (
+      !authenticatedCustomer ||
+      !customerId ||
+      authenticatedCustomer.uid !== customerId ||
+      !accountCreated
+    ) {
+      setCustomerError(
+        "Please sign in or register with your verified customer account before checkout.",
+      );
+      setActivePanel("account");
+      return;
+    }
     setIsEditingCheckoutAddress(false);
-    startOtpVerification("checkout");
+    setOrderError("");
+    setCheckoutStep("payment");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handlePaymentSubmit = async (event: FormEvent) => {
@@ -1451,12 +1466,7 @@ export function useStorefront() {
       const result = await postOtpApi("verify", {
         email: otpEmail,
         code: enteredOtp,
-        intent:
-          target === "signin" || target === "address"
-            ? "signin"
-            : target === "checkout"
-              ? "checkout"
-              : "signup",
+        intent: target === "signin" || target === "address" ? "signin" : "signup",
       });
       if (typeof result.customToken !== "string") {
         throw new Error("The email verification API returned an invalid sign-in token.");
@@ -1694,11 +1704,6 @@ export function useStorefront() {
       setAccountCreated(true);
       setCustomerError("");
       setOtpFlow(null);
-      if (target === "checkout") {
-        setIsEditingCheckoutAddress(false);
-        setCheckoutStep("payment");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "The code could not be verified.";
       if (

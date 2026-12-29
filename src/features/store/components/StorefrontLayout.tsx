@@ -2173,11 +2173,9 @@ export function StorefrontLayout() {
                 </span>
                 <div>
                   <span className="eyebrow">
-                    {otpFlow === "checkout"
-                      ? "Checkout verification"
-                      : otpFlow === "address"
-                        ? "New address confirmation"
-                        : "Account verification"}
+                    {otpFlow === "address"
+                      ? "New address confirmation"
+                      : "Account verification"}
                   </span>
                   <h2
                     id="otp-modal-title"
@@ -2313,9 +2311,7 @@ export function StorefrontLayout() {
                     ? "Verify & Save Account"
                     : otpFlow === "address"
                       ? "Confirm New Address"
-                      : otpFlow === "signin"
-                        ? "Sign in"
-                        : "Verify & Continue to Payment"}
+                      : "Sign in"}
               </span>
               <Icon name="check" size={17} strokeWidth={2.3} />
             </button>

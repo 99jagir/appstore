@@ -301,7 +301,7 @@ app.post(
     if (suggestion) {
       throw apiError(400, `Did you mean ${suggestion}? Please correct the email address.`);
     }
-    if (!["signup", "signin", "checkout"].includes(intent)) {
+    if (!["signup", "signin"].includes(intent)) {
       throw apiError(400, "The account verification request is invalid.");
     }
     if (intent === "signup" && (await hasCustomerProfile(email))) {
@@ -382,7 +382,7 @@ app.post(
     if (suggestion) {
       throw apiError(400, `Did you mean ${suggestion}? Please correct the email address.`);
     }
-    if (!["signup", "signin", "checkout"].includes(intent)) {
+    if (!["signup", "signin"].includes(intent)) {
       throw apiError(400, "The account verification request is invalid.");
     }
 

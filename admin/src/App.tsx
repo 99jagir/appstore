@@ -381,7 +381,11 @@ export default function AdminApp() {
               </h1>
             </div>
           </div>
-          <div className="relative z-50 ml-auto flex items-center gap-2">
+          <div
+            className={`relative ml-auto flex items-center gap-2 ${
+              isMobileNavOpen ? "z-30" : "z-50"
+            }`}
+          >
             <div ref={notificationAnchorRef}>
               <button
                 type="button"
@@ -505,15 +509,17 @@ export default function AdminApp() {
                 Admin access verified
               </small>
             </span>
-            <span className="grid size-9 place-items-center rounded-full bg-indigo-100 text-sm font-extrabold text-indigo-700">
-              {user.email?.slice(0, 1).toUpperCase() ?? "A"}
-            </span>
             <button
               type="button"
               onClick={() => firebaseAuth && void signOut(firebaseAuth)}
+              disabled={isNotificationsOpen}
               aria-label="Sign out"
               title="Sign out"
-              className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-2 text-[10px] font-bold transition ${
+                isNotificationsOpen
+                  ? "cursor-not-allowed bg-slate-100 text-slate-400 opacity-60"
+                  : "bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              }`}
             >
               <svg
                 width="14"
