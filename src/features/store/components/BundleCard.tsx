@@ -31,7 +31,7 @@ export function BundleCard({
         <span className="bundle-save">Save ₹{savings}</span>
       </div>
       {bundle.description && (
-        <p className="mt-2 text-xs leading-relaxed text-[#648486]">{bundle.description}</p>
+        <p className="mt-2 ml-2 pl-2 text-xs leading-relaxed text-[#648486]">{bundle.description}</p>
       )}
       <div className="bundle-items">
         {bundle.items.map((product, productIndex) => (
