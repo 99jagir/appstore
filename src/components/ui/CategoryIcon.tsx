@@ -14,6 +14,7 @@ export const categoryIconPresets: {
   { icon: "heart", label: "Fancy Items", artwork: "💎" },
   { icon: "party", label: "Decorations", artwork: "🎉" },
   { icon: "electronics", label: "Electronics", artwork: "📱" },
+  { icon: "toys", label: "Toys", artwork: "🧸" },
 ];
 
 export function CategoryIcon({ icon, size = 27 }: { icon: IconName; size?: number }) {

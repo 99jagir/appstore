@@ -59,6 +59,7 @@ export function StorefrontLayout() {
     useState(false);
   const customerNotificationsAnchorRef = useRef<HTMLDivElement>(null);
   const [accountMode, setAccountMode] = useState<"signup" | "signin">("signin");
+  const [accountTab, setAccountTab] = useState<"details" | "orders">("details");
   const [isEditingAccount, setIsEditingAccount] = useState(false);
   const [isSavingAccountDetails, setIsSavingAccountDetails] = useState(false);
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(
@@ -200,6 +201,10 @@ export function StorefrontLayout() {
   } = useStorefrontContext();
   const accountProfileSnapshotRef = useRef(accountForm);
 
+  useEffect(() => {
+    if (activePanel === "account") setAccountTab("details");
+  }, [activePanel]);
+
   const whatsappOrderDigits =
     typeof storefrontContent.whatsappOrderNumber === "string"
       ? storefrontContent.whatsappOrderNumber.replace(/\D/g, "")
@@ -236,6 +241,9 @@ export function StorefrontLayout() {
     ? capitalizeWords(accountForm.name)
     : "";
   const emailDomainSuggestion = getEmailDomainSuggestion(accountForm.email);
+  const accountServiceAreaPin = serviceAreas.find(
+    (area) => area.name === accountForm.locality,
+  )?.pin;
   const whatsappDeliveryAddress = [
     capitalizeWords(accountForm.houseNo),
     capitalizeWords(accountForm.street),
@@ -358,7 +366,7 @@ export function StorefrontLayout() {
       <div className="announcement">{storefrontContent.announcement}</div>
 
       <header className="sticky top-0 z-30 border-b border-[#cbe5e6] bg-[#f8fcfb]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={openLocationPopup}
@@ -384,7 +392,7 @@ export function StorefrontLayout() {
           </button>
           <div className="flex shrink-0 items-center gap-2">
             {accountCreated && customerId && (
-              <div ref={customerNotificationsAnchorRef} className="relative">
+              <div ref={customerNotificationsAnchorRef}>
                 <button
                   type="button"
                   onClick={() =>
@@ -419,7 +427,7 @@ export function StorefrontLayout() {
                 {isCustomerNotificationsOpen && (
                   <section
                     aria-label="Customer notifications"
-                    className="absolute right-0 top-full z-[60] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#cbe5e6] bg-white shadow-[0_12px_36px_rgba(3,68,74,0.18)]"
+                    className="absolute left-1/2 top-full z-[60] mt-2 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-[#cbe5e6] bg-white shadow-[0_12px_36px_rgba(3,68,74,0.18)] sm:left-auto sm:right-0 sm:translate-x-0"
                   >
                     <div className="flex items-center justify-between border-b border-[#e5f1f1] px-4 py-3">
                       <div>
@@ -1053,30 +1061,151 @@ export function StorefrontLayout() {
                       {customerError}
                     </p>
                   )}
-                  <div className="account-address-summary">
-                    <Icon name="pin" size={18} />
-                    <span className="flex-1">
-                      {capitalizeWords(accountForm.houseNo)},{" "}
-                      {capitalizeWords(accountForm.street)} · Landmark:{" "}
-                      {capitalizeWords(accountForm.landmark)}
-                    </span>
+                  <div
+                    className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#eaf5f5] p-1"
+                    role="tablist"
+                    aria-label="Account sections"
+                  >
                     <button
                       type="button"
-                      onClick={() => {
-                        accountProfileSnapshotRef.current = accountForm;
-                        setIsEditingAccount(true);
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#b9dcde] bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#03444a] transition hover:border-[#00a8a8] hover:text-[#00787c]"
+                      role="tab"
+                      id="account-details-tab"
+                      aria-selected={accountTab === "details"}
+                      aria-controls="account-details-panel"
+                      onClick={() => setAccountTab("details")}
+                      className={`min-w-0 rounded-xl px-3 py-3 text-left transition ${
+                        accountTab === "details"
+                          ? "bg-white text-[#03444a] shadow-sm"
+                          : "text-[#668789] hover:text-[#03444a]"
+                      }`}
                     >
-                      <Icon name="edit" size={11} />
-                      <span>Edit details</span>
+                      <span className="flex items-center gap-2 text-xs font-extrabold">
+                        <Icon name="user" size={15} />
+                        Account info
+                      </span>
+                      <span className="mt-1 block truncate text-[9px]">
+                        Personal and delivery details
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      id="account-orders-tab"
+                      aria-selected={accountTab === "orders"}
+                      aria-controls="account-orders-panel"
+                      onClick={() => setAccountTab("orders")}
+                      className={`min-w-0 rounded-xl px-3 py-3 text-left transition ${
+                        accountTab === "orders"
+                          ? "bg-white text-[#03444a] shadow-sm"
+                          : "text-[#668789] hover:text-[#03444a]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-xs font-extrabold">
+                        <Icon name="bag" size={15} />
+                        Order history
+                      </span>
+                      <span className="mt-1 block truncate text-[9px]">
+                        {customerOrders.length}{" "}
+                        {customerOrders.length === 1 ? "order" : "orders"} and
+                        tracking
+                      </span>
                     </button>
                   </div>
-                  <small>
-                    Your customer profile is saved securely with your store
-                    account.
-                  </small>
-                  <section className="order-history-section">
+                  <div
+                    id="account-details-panel"
+                    role="tabpanel"
+                    aria-labelledby="account-details-tab"
+                    hidden={accountTab !== "details"}
+                    className="mt-4"
+                  >
+                    <section className="rounded-2xl border border-[#d6e9e9] bg-white p-4">
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <div>
+                          <span className="eyebrow">Profile</span>
+                          <h4 className="mt-1 font-display text-base font-extrabold text-[#03444a]">
+                            Account information
+                          </h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            accountProfileSnapshotRef.current = accountForm;
+                            setIsEditingAccount(true);
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#b9dcde] bg-[#f8fcfb] px-3 py-2 text-[10px] font-bold text-[#03444a] transition hover:border-[#00a8a8] hover:text-[#00787c]"
+                        >
+                          <Icon name="edit" size={12} />
+                          Edit details
+                        </button>
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="rounded-xl bg-[#f8fcfb] px-3 py-2.5">
+                          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#789496]">
+                            Full name
+                          </span>
+                          <p className="mt-1 break-words text-xs font-bold text-[#234d50]">
+                            {capitalizeWords(accountForm.name) || "Not added"}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-[#f8fcfb] px-3 py-2.5">
+                          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#789496]">
+                            Email address
+                          </span>
+                          <p className="mt-1 break-all text-xs font-bold text-[#234d50]">
+                            {verifiedEmail || accountForm.email || "Not added"}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-[#f8fcfb] px-3 py-2.5">
+                          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#789496]">
+                            Mobile number
+                          </span>
+                          <p className="mt-1 text-xs font-bold text-[#234d50]">
+                            {accountForm.phone
+                              ? `+91 ${accountForm.phone}`
+                              : "Not added"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-3 rounded-xl border border-[#e5f1f1] bg-[#f8fcfb] p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#789496]">
+                            Delivery address
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#dff2f3] px-2 py-1 text-[9px] font-bold text-[#03444a]">
+                            <Icon name="pin" size={11} />
+                            {capitalizeWords(accountForm.locality) ||
+                              "Location not added"}
+                            {accountServiceAreaPin &&
+                              ` · PIN ${accountServiceAreaPin}`}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs font-semibold leading-relaxed text-[#234d50]">
+                          {[
+                            capitalizeWords(accountForm.houseNo),
+                            capitalizeWords(accountForm.street),
+                          ]
+                            .filter(Boolean)
+                            .join(", ") || "Address not added"}
+                        </p>
+                        {accountForm.landmark && (
+                          <p className="mt-1 text-[10px] text-[#668789]">
+                            Landmark: {capitalizeWords(accountForm.landmark)}
+                          </p>
+                        )}
+                      </div>
+                    </section>
+                    <p className="mt-3 text-center text-[10px] text-[#789496]">
+                      Your customer profile is saved securely with your store
+                      account.
+                    </p>
+                  </div>
+                  <section
+                    id="account-orders-panel"
+                    role="tabpanel"
+                    aria-labelledby="account-orders-tab"
+                    hidden={accountTab !== "orders"}
+                    className="order-history-section"
+                  >
                     <div className="order-history-header">
                       <div>
                         <span className="eyebrow">Purchases</span>

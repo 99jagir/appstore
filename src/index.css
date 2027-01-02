@@ -1187,36 +1187,7 @@
     white-space: nowrap;
   }
 
-  .account-address-summary {
-    display: flex;
-    margin-top: 16px;
-    align-items: center;
-    gap: 9px;
-    border-radius: 15px;
-    background: #eff9f9;
-    padding: 13px;
-    color: #234d50;
-    font-size: 11px;
-    line-height: 1.45;
-    text-align: left;
-  }
-
-  .account-address-summary > svg {
-    flex-shrink: 0;
-    color: #e66a14;
-  }
-
-  .account-success > small {
-    display: block;
-    margin: 12px 0 18px;
-    color: #789496;
-    font-size: 9px;
-  }
-
   .order-history-section {
-    margin-top: 14px;
-    border-top: 1px solid #d6e9e9;
-    padding-top: 13px;
     text-align: left;
   }
 
