@@ -1062,7 +1062,7 @@ export function StorefrontLayout() {
                     </p>
                   )}
                   <div
-                    className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#eaf5f5] p-1"
+                    className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-[#eaf5f5] p-1"
                     role="tablist"
                     aria-label="Account sections"
                   >
@@ -1073,19 +1073,14 @@ export function StorefrontLayout() {
                       aria-selected={accountTab === "details"}
                       aria-controls="account-details-panel"
                       onClick={() => setAccountTab("details")}
-                      className={`min-w-0 rounded-xl px-3 py-3 text-left transition ${
+                      className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-extrabold transition ${
                         accountTab === "details"
-                          ? "bg-white text-[#03444a] shadow-sm"
-                          : "text-[#668789] hover:text-[#03444a]"
+                          ? "bg-[#03444a] text-white shadow-sm"
+                          : "text-[#668789] hover:bg-white/70 hover:text-[#03444a]"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-xs font-extrabold">
-                        <Icon name="user" size={15} />
-                        Account info
-                      </span>
-                      <span className="mt-1 block truncate text-[9px]">
-                        Personal and delivery details
-                      </span>
+                      <Icon name="user" size={15} />
+                      Account info
                     </button>
                     <button
                       type="button"
@@ -1094,21 +1089,14 @@ export function StorefrontLayout() {
                       aria-selected={accountTab === "orders"}
                       aria-controls="account-orders-panel"
                       onClick={() => setAccountTab("orders")}
-                      className={`min-w-0 rounded-xl px-3 py-3 text-left transition ${
+                      className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-extrabold transition ${
                         accountTab === "orders"
-                          ? "bg-white text-[#03444a] shadow-sm"
-                          : "text-[#668789] hover:text-[#03444a]"
+                          ? "bg-[#03444a] text-white shadow-sm"
+                          : "text-[#668789] hover:bg-white/70 hover:text-[#03444a]"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-xs font-extrabold">
-                        <Icon name="bag" size={15} />
-                        Order history
-                      </span>
-                      <span className="mt-1 block truncate text-[9px]">
-                        {customerOrders.length}{" "}
-                        {customerOrders.length === 1 ? "order" : "orders"} and
-                        tracking
-                      </span>
+                      <Icon name="bag" size={15} />
+                      Order history
                     </button>
                   </div>
                   <div
