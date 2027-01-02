@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Timestamp } from "firebase/firestore";
 import { capitalizeWords } from "../../../src/lib/textFormatting";
 import type { CustomerSavedAddress, StoreCustomer, StoreOrder } from "../../../src/types/store";
@@ -8,6 +8,8 @@ type Props = {
   addresses: CustomerSavedAddress[];
   orders: StoreOrder[];
   onDeleteCustomer: (uid: string) => Promise<void>;
+  highlightCustomerId: string | null;
+  highlightToken: number;
 };
 
 function createdLabel(value: unknown) {
@@ -15,10 +17,18 @@ function createdLabel(value: unknown) {
   return "Date unavailable";
 }
 
-export function CustomerManagement({ customers, addresses, orders, onDeleteCustomer }: Props) {
+export function CustomerManagement({
+  customers,
+  addresses,
+  orders,
+  onDeleteCustomer,
+  highlightCustomerId,
+  highlightToken,
+}: Props) {
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const processedHighlightTokenRef = useRef(0);
   const [expandedSection, setExpandedSection] = useState<{
     customerId: string;
     section: "addresses" | "orders";
@@ -42,6 +52,29 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
   const activePage = Math.min(currentPage, pageCount);
   const firstVisibleIndex = (activePage - 1) * pageSize;
   const pageCustomers = visibleCustomers.slice(firstVisibleIndex, firstVisibleIndex + pageSize);
+
+  useEffect(() => {
+    if (!highlightCustomerId) return;
+    if (processedHighlightTokenRef.current === highlightToken) return;
+    const sortedCustomers = [...customers].sort((left, right) =>
+      left.name.localeCompare(right.name),
+    );
+    const targetIndex = sortedCustomers.findIndex(
+      (customer) => customer.id === highlightCustomerId,
+    );
+    if (targetIndex < 0) return;
+
+    processedHighlightTokenRef.current = highlightToken;
+    setQuery("");
+    setCurrentPage(Math.floor(targetIndex / pageSize) + 1);
+  }, [customers, highlightCustomerId, highlightToken, pageSize]);
+
+  useEffect(() => {
+    if (!highlightCustomerId) return;
+    document
+      .getElementById(`admin-customer-${encodeURIComponent(highlightCustomerId)}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [activePage, currentPage, customers, highlightCustomerId, highlightToken, query]);
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -135,9 +168,14 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
           return (
             <article
               key={customer.id}
-              className="px-3 py-3 transition hover:bg-slate-50/70 sm:px-4"
+              id={`admin-customer-${encodeURIComponent(customer.id)}`}
+              className={`scroll-mt-6 rounded-lg px-3 py-3 transition-colors duration-500 sm:px-4 ${
+                highlightCustomerId === customer.id
+                  ? "bg-amber-100 ring-2 ring-inset ring-amber-300"
+                  : "hover:bg-slate-50/70"
+              }`}
             >
-              <div className="grid gap-3 md:grid-cols-[minmax(180px,1fr)_minmax(220px,1.4fr)_auto_auto] md:items-center">
+              <div className="grid gap-3 md:grid-cols-[minmax(180px,1fr)_minmax(220px,1.4fr)] md:items-center">
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-bold text-slate-800">
                     {capitalizeWords(customer.name)}
@@ -152,9 +190,9 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                     {capitalizeWords(customer.addressLine)}
                   </p>
                 </div>
-                <span className="w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-bold text-emerald-700">
-                  Email verified
-                </span>
+              </div>
+
+              <div className="mt-2 flex min-w-0 flex-nowrap items-center justify-between gap-1 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -164,7 +202,7 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                   disabled={isDeleting}
                   aria-label={`Delete ${capitalizeWords(customer.name)}`}
                   title={`Delete ${capitalizeWords(customer.name)}`}
-                  className="grid size-8 place-items-center rounded-lg border border-rose-200 text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                  className="grid size-7 shrink-0 place-items-center rounded-lg border border-rose-200 text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
                 >
                   <svg
                     width="15"
@@ -183,13 +221,36 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                     <path d="M10 11v5M14 11v5" />
                   </svg>
                 </button>
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+                <span
+                  aria-label="Email verified"
+                  title="Email verified"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-1.5 py-1 text-[8px] font-bold text-emerald-700 sm:px-2 sm:text-[9px]"
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                  <span>
+                    <span className="hidden min-[400px]:inline">Email </span>
+                    verified
+                  </span>
+                </span>
                 <button
                   type="button"
                   aria-expanded={addressesExpanded}
                   aria-controls={`customer-addresses-${customer.id}`}
+                  aria-label={`${customerAddresses.length} ${
+                    customerAddresses.length === 1 ? "address" : "addresses"
+                  }`}
                   onClick={() =>
                     setExpandedSection((current) =>
                       current?.customerId === customer.id && current.section === "addresses"
@@ -197,14 +258,17 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                         : { customerId: customer.id, section: "addresses" },
                     )
                   }
-                  className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[10px] font-semibold transition ${
+                  className={`inline-flex h-7 min-w-0 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-1.5 text-[9px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-[10px] ${
                     addressesExpanded
                       ? "border-indigo-200 bg-indigo-50 text-indigo-700"
                       : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50"
                   }`}
                 >
-                  {customerAddresses.length}{" "}
-                  {customerAddresses.length === 1 ? "address" : "addresses"}
+                  <span className="min-[400px]:hidden">{customerAddresses.length} addr</span>
+                  <span className="hidden min-[400px]:inline">
+                    {customerAddresses.length}{" "}
+                    {customerAddresses.length === 1 ? "address" : "addresses"}
+                  </span>
                   <svg
                     width="12"
                     height="12"
@@ -228,6 +292,9 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                   type="button"
                   aria-expanded={ordersExpanded}
                   aria-controls={`customer-orders-${customer.id}`}
+                  aria-label={`${customerOrders.length} ${
+                    customerOrders.length === 1 ? "order" : "orders"
+                  }`}
                   onClick={() =>
                     setExpandedSection((current) =>
                       current?.customerId === customer.id && current.section === "orders"
@@ -235,13 +302,14 @@ export function CustomerManagement({ customers, addresses, orders, onDeleteCusto
                         : { customerId: customer.id, section: "orders" },
                     )
                   }
-                  className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[10px] font-semibold transition ${
+                  className={`inline-flex h-7 min-w-0 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-1.5 text-[9px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-[10px] ${
                     ordersExpanded
                       ? "border-indigo-200 bg-indigo-50 text-indigo-700"
                       : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50"
                   }`}
                 >
-                  {customerOrders.length} {customerOrders.length === 1 ? "order" : "orders"}
+                  {customerOrders.length}{" "}
+                  {customerOrders.length === 1 ? "order" : "orders"}
                   <svg
                     width="12"
                     height="12"

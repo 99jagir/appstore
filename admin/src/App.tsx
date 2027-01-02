@@ -31,6 +31,12 @@ type AdminTab =
   | "inventory"
   | "delivery";
 
+type NotificationTarget = {
+  tab: "orders" | "customers";
+  id: string;
+  sequence: number;
+};
+
 const navigation: Array<{ id: AdminTab; label: string; icon: string }> = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "products", label: "Products", icon: "▦" },
@@ -52,6 +58,10 @@ export default function AdminApp() {
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [notificationTarget, setNotificationTarget] =
+    useState<NotificationTarget | null>(null);
+  const notificationTargetSequenceRef = useRef(0);
+  const notificationTargetTimeoutRef = useRef<number | null>(null);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notificationActionError, setNotificationActionError] = useState("");
@@ -64,6 +74,15 @@ export default function AdminApp() {
   const unreadNotificationCount = data.notifications.filter(
     (notification) => !notification.readBy.includes(user?.uid ?? ""),
   ).length;
+
+  useEffect(
+    () => () => {
+      if (notificationTargetTimeoutRef.current !== null) {
+        window.clearTimeout(notificationTargetTimeoutRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!isNotificationsOpen) return;
@@ -177,7 +196,29 @@ export default function AdminApp() {
           readBy: arrayUnion(user.uid),
         });
       }
-      setActiveTab(notification.type === "customer_signup" ? "customers" : "orders");
+      const targetTab =
+        notification.type === "customer_signup" ? "customers" : "orders";
+      const targetId =
+        notification.type === "customer_signup"
+          ? notification.customerId
+          : notification.orderDocId;
+      if (notificationTargetTimeoutRef.current !== null) {
+        window.clearTimeout(notificationTargetTimeoutRef.current);
+        notificationTargetTimeoutRef.current = null;
+      }
+      const sequence = ++notificationTargetSequenceRef.current;
+      setNotificationTarget(
+        targetId ? { tab: targetTab, id: targetId, sequence } : null,
+      );
+      if (targetId) {
+        notificationTargetTimeoutRef.current = window.setTimeout(() => {
+          setNotificationTarget((current) =>
+            current?.sequence === sequence ? null : current,
+          );
+          notificationTargetTimeoutRef.current = null;
+        }, 4500);
+      }
+      setActiveTab(targetTab);
       setIsNotificationsOpen(false);
     } catch (error) {
       setNotificationActionError(
@@ -245,7 +286,15 @@ export default function AdminApp() {
           />
         );
       case "orders":
-        return <OrderManagement orders={data.orders} />;
+        return (
+          <OrderManagement
+            orders={data.orders}
+            highlightOrderId={
+              notificationTarget?.tab === "orders" ? notificationTarget.id : null
+            }
+            highlightToken={notificationTarget?.sequence ?? 0}
+          />
+        );
       case "customers":
         return (
           <CustomerManagement
@@ -253,6 +302,12 @@ export default function AdminApp() {
             addresses={data.customerAddresses}
             orders={data.orders}
             onDeleteCustomer={deleteCustomerAccount}
+            highlightCustomerId={
+              notificationTarget?.tab === "customers"
+                ? notificationTarget.id
+                : null
+            }
+            highlightToken={notificationTarget?.sequence ?? 0}
           />
         );
       case "inventory":

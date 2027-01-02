@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { collection, doc, runTransaction, serverTimestamp } from "firebase/firestore";
 import { Timestamp } from "firebase/firestore";
 import { OrderInvoice } from "../../../src/components/OrderInvoice";
@@ -6,7 +6,11 @@ import { capitalizeWords } from "../../../src/lib/textFormatting";
 import type { StoreOrder } from "../../../src/types/store";
 import { firebaseDb } from "../lib/firebase";
 
-type Props = { orders: StoreOrder[] };
+type Props = {
+  orders: StoreOrder[];
+  highlightOrderId: string | null;
+  highlightToken: number;
+};
 
 const orderStatuses: StoreOrder["status"][] = ["new", "processing", "shipped", "delivered", "cancelled"];
 
@@ -36,7 +40,11 @@ function paymentLabel(method: StoreOrder["paymentMethod"]) {
   return method === "upi_now" ? "UPI now" : method === "upi_qr" ? "UPI QR" : "Cash on delivery";
 }
 
-export function OrderManagement({ orders }: Props) {
+export function OrderManagement({
+  orders,
+  highlightOrderId,
+  highlightToken,
+}: Props) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
@@ -63,6 +71,22 @@ export function OrderManagement({ orders }: Props) {
         return rightDate - leftDate;
       });
   }, [orders, query, statusFilter]);
+
+  useEffect(() => {
+    if (!highlightOrderId) return;
+    setQuery("");
+    setStatusFilter("all");
+    setExpandedInvoiceId(null);
+  }, [highlightOrderId, highlightToken]);
+
+  useEffect(() => {
+    if (!highlightOrderId || !sortedOrders.some((order) => order.id === highlightOrderId)) {
+      return;
+    }
+    document
+      .getElementById(`admin-order-${encodeURIComponent(highlightOrderId)}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightOrderId, highlightToken, sortedOrders]);
 
   const changeStatus = async (order: StoreOrder, status: StoreOrder["status"]) => {
     if (!firebaseDb) return;
@@ -179,7 +203,12 @@ export function OrderManagement({ orders }: Props) {
             {sortedOrders.map((order) => (
               <Fragment key={order.id}>
               <tr
-                className="border-b border-slate-100 align-top hover:bg-slate-50/60"
+                id={`admin-order-${encodeURIComponent(order.id)}`}
+                className={`border-b border-slate-100 align-top transition-colors duration-500 ${
+                  highlightOrderId === order.id
+                    ? "bg-amber-100 ring-2 ring-inset ring-amber-300"
+                    : "hover:bg-slate-50/60"
+                }`}
               >
                 <td className="p-2">
                   <strong className="text-[12px] text-slate-800">{order.orderId}</strong>

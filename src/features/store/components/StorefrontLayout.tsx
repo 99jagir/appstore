@@ -203,6 +203,7 @@ export function StorefrontLayout() {
 
   useEffect(() => {
     if (activePanel === "account") setAccountTab("details");
+    setExpandedInvoiceId(null);
   }, [activePanel]);
 
   const whatsappOrderDigits =
@@ -1072,7 +1073,10 @@ export function StorefrontLayout() {
                       id="account-details-tab"
                       aria-selected={accountTab === "details"}
                       aria-controls="account-details-panel"
-                      onClick={() => setAccountTab("details")}
+                      onClick={() => {
+                        setAccountTab("details");
+                        setExpandedInvoiceId(null);
+                      }}
                       className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-extrabold transition ${
                         accountTab === "details"
                           ? "bg-white text-[#03444a] shadow-sm"
