@@ -1075,7 +1075,7 @@ export function StorefrontLayout() {
                       onClick={() => setAccountTab("details")}
                       className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-extrabold transition ${
                         accountTab === "details"
-                          ? "bg-[#03444a] text-white shadow-sm"
+                          ? "bg-white text-[#03444a] shadow-sm"
                           : "text-[#668789] hover:bg-white/70 hover:text-[#03444a]"
                       }`}
                     >
@@ -1091,7 +1091,7 @@ export function StorefrontLayout() {
                       onClick={() => setAccountTab("orders")}
                       className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-extrabold transition ${
                         accountTab === "orders"
-                          ? "bg-[#03444a] text-white shadow-sm"
+                          ? "bg-white text-[#03444a] shadow-sm"
                           : "text-[#668789] hover:bg-white/70 hover:text-[#03444a]"
                       }`}
                     >
@@ -1195,10 +1195,6 @@ export function StorefrontLayout() {
                     className="order-history-section"
                   >
                     <div className="order-history-header">
-                      <div>
-                        <span className="eyebrow">Purchases</span>
-                        <h4>Order history</h4>
-                      </div>
                       {customerOrders.length > 0 && (
                         <span className="order-history-count">
                           {customerOrders.length}{" "}

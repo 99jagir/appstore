@@ -94,7 +94,37 @@ export function OrderInvoice({ details }: { details: OrderInvoiceDetails }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="mt-3 space-y-2 sm:hidden">
+        {details.items.map((item, index) => (
+          <div
+            key={`${item.name}-${index}`}
+            className="rounded-lg border border-[#e2eeee] px-3 py-2.5 text-[11px]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 break-words font-semibold">{item.name}</p>
+              <span className="shrink-0 rounded-full bg-[#eff9f9] px-2 py-1 text-[10px] font-semibold">
+                Qty {item.quantity}
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-[#668789]">
+              <span>
+                Unit price:{" "}
+                {typeof item.unitPrice === "number"
+                  ? formatCurrency(item.unitPrice)
+                  : "—"}
+              </span>
+              <span className="font-semibold text-[#163f43]">
+                Amount:{" "}
+                {typeof item.unitPrice === "number"
+                  ? formatCurrency(item.unitPrice * item.quantity)
+                  : "—"}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="mt-3 w-full min-w-[380px] text-left text-[11px]">
           <thead className="border-b border-[#e2eeee] text-[9px] uppercase tracking-wide text-[#789496]">
             <tr>

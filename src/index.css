@@ -1193,18 +1193,9 @@
 
   .order-history-header {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
     margin-bottom: 9px;
-  }
-
-  .order-history-header h4 {
-    margin-top: 2px;
-    color: #03444a;
-    font-family: "Outfit", sans-serif;
-    font-size: 14px;
-    font-weight: 800;
   }
 
   .order-history-count {
